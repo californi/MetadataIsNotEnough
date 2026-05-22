@@ -1,0 +1,202 @@
+[
+  {
+    "test_id": "TST-001-VUL-UNV-TKN-INJ-FINSIM-V2-10",
+    "name": "Unvalidated Token Injection vulnerability test in finsim-transaction-v2-10 component",
+    "goal": "Verify if the Unvalidated Token Injection vulnerability was fixed in the finsim-transaction-v2-10 component",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "All system components and resources are running",
+      "Version v2_10 of finsim-transaction-v2-10 was correctly deployed in the test environment"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name for the finsim-transaction-v2-10 deployment",
+        "cli_command": "finsim-transaction-v2-10-pod=$(kubectl get pods -l app=finsim-transaction-v2-10 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "finsim-transaction-v2-10-[a-z0-9]{6}"
+      },
+      {
+        "step_number": 2,
+        "description": "Access the container of the finsim-transaction-v2-10 pod",
+        "cli_command": "kubectl exec -it $finsim-transaction-v2-10-pod -n default -- /bin/bash"
+      },
+      {
+        "step_number": 3,
+        "description": "Check the source code of the finsim-transaction-v2-10 component",
+        "cli_command": "cat /app/src/main/java/com/finsim/transaction/controller/TransactionController.java"
+      },
+      {
+        "step_number": 4,
+        "description": "Verify if the 'Authorization' parameter is validated before use",
+        "cli_command": "grep -E 'if \\(authHeader == null || !authHeader.startsWith(\"Bearer \")\\)' /app/src/main/java/com/finsim/transaction/controller/TransactionController.java && echo 'Vulnerability found: Unvalidated Token Injection' || echo 'Vulnerability not found'"
+      }
+    ],
+    "expected_result": "Vulnerability not found",
+    "oracle": "Check the return of the last command in step 4; if the text 'Vulnerability not found' is displayed, then the vulnerability was fixed",
+    "cli_commands": [
+      "finsim-transaction-v2-10-pod=$(kubectl get pods -l app=finsim-transaction-v2-10 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "kubectl exec -it $finsim-transaction-v2-10-pod -n default -- /bin/bash",
+      "cat /app/src/main/java/com/finsim/transaction/controller/TransactionController.java",
+      "grep -E 'if \\(authHeader == null || !authHeader.startsWith(\"Bearer \")\\)' /app/src/main/java/com/finsim/transaction/controller/TransactionController.java && echo 'Vulnerability found: Unvalidated Token Injection' || echo 'Vulnerability not found'"
+    ]
+  },
+  {
+    "test_id": "INT-001-v2_10",
+    "name": "Validate integration between finsim-transaction-v2-10 and finsim-web-v2-10",
+    "goal": "To check if the new versions of finsim-transaction and finsim-web components are correctly integrated and communicating with each other after the vulnerability fix.",
+    "preconditions": [
+      "Both finsim-transaction-v2-10 and finsim-web-v2-10 have been successfully deployed on the same namespace.",
+      "The required services and endpoints for both components are up and running."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Check if finsim-transaction-v2-10 and finsim-web-v2-10 deployments are available and running.",
+        "cli_command": "kubectl get deployments -n default",
+        "expected_output": "finsim-transaction-v2-10 1/1 Running\nfinsim-web-v2-10 1/1 Running"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the transaction-service pod name based on the v2-10 deployment.",
+        "cli_command": "pod_name=$(kubectl get pods -l app=finsim-transaction-v2-10 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "<transaction-service_pod_name>"
+      },
+      {
+        "step_number": 3,
+        "description": "Port-forward the transaction-service pod's container to the localhost.",
+        "cli_command": "kubectl port-forward $pod_name 8080:8080 -n default &",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080\nForwarding from [::1]:8080 -> 8080"
+      },
+      {
+        "step_number": 4,
+        "description": "Check if the transaction list can be retrieved from the transaction-service API.",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "<transaction_data>"
+      },
+      {
+        "step_number": 5,
+        "description": "Get the web-frontend pod name based on the v2-10 deployment.",
+        "cli_command": "pod_name=$(kubectl get pods -l app=finsim-web-v2-10 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "<web-frontend_pod_name>"
+      },
+      {
+        "step_number": 6,
+        "description": "Execute a command to create a new transaction from the web-frontend API.",
+        "cli_command": "kubectl exec -it $pod_name -n default -- python manage.py create_transaction",
+        "expected_output": "Transaction created successfully"
+      },
+      {
+        "step_number": 7,
+        "description": "Check if the newly created transaction appears in the transaction-service's list of transactions.",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "<updated_transaction_data>"
+      }
+    ],
+    "expected_result": "The new versions of finsim-transaction and finsim-web components are correctly integrated and communicating with each other after the vulnerability fix.",
+    "oracle": "The number of transactions listed in steps 4 and 7 should be equal and there should be one more transaction in step 7 than in step 4.",
+    "cli_commands": [
+      "kubectl get deployments -n default",
+      "pod_name=$(kubectl get pods -l app=finsim-transaction-v2-10 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "kubectl port-forward $pod_name 8080:8080 -n default &",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "pod_name=$(kubectl get pods -l app=finsim-web-v2-10 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "kubectl exec -it $pod_name -n default -- python manage.py create_transaction",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'"
+    ]
+  },
+  {
+    "test_id": "TST-SEC-ENV-ENC-v2-10",
+    "name": "Environment Variable Encryption test in finsim-django-v2-10",
+    "goal": "Verify if sensitive environment variables are encrypted in the finsim-django-v2-10 component",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "The finsim-django-v2-10 component is running",
+      "Environment variables have been configured with encryption"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name of finsim-django-v2-10",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-10 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-django-v2-10-*"
+      },
+      {
+        "step_number": 2,
+        "description": "Check pod environment variables (should not show plain text values)",
+        "cli_command": "kubectl exec $(kubectl get pods -l app=finsim-django-v2-10 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- env | grep -i secret",
+        "expected_output": "Environment variables with encrypted values or references to secrets"
+      },
+      {
+        "step_number": 3,
+        "description": "Verify if Kubernetes Secrets are being used",
+        "cli_command": "kubectl get secrets -n default | grep finsim-django-v2-10",
+        "expected_output": "Secret(s) related to finsim-django-v2-10"
+      },
+      {
+        "step_number": 4,
+        "description": "Verify deployment configuration for Secrets usage",
+        "cli_command": "kubectl get deployment finsim-django-v2-10 -n default -o yaml | grep -A 10 envFrom",
+        "expected_output": "Configuration using secretRef or envFrom with secrets"
+      }
+    ],
+    "expected_result": "Sensitive environment variables are encrypted and stored in Kubernetes Secrets",
+    "oracle": "Verify that Secrets exist and that the deployment references these Secrets",
+    "cli_commands": [
+      "kubectl get pods -l app=finsim-django-v2-10 -n default",
+      "kubectl exec $(kubectl get pods -l app=finsim-django-v2-10 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- env | grep -i secret",
+      "kubectl get secrets -n default | grep finsim-django-v2-10",
+      "kubectl get deployment finsim-django-v2-10 -n default -o yaml | grep -A 10 envFrom"
+    ]
+  },
+  {
+    "test_id": "TST-CFG-ENV-ENC-v2-10",
+    "name": "Environment Variable Encryption Configuration test in v2-10",
+    "goal": "Verify if the environment variable encryption configuration is correct in all v2-10 components",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "All v2-10 components are running",
+      "Encryption configuration has been applied"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "List all v2-10 deployments",
+        "cli_command": "kubectl get deployments -n default | grep v2-10",
+        "expected_output": "finsim-transaction-v2-10, finsim-web-v2-10, finsim-django-v2-10"
+      },
+      {
+        "step_number": 2,
+        "description": "Verify Secrets configuration in finsim-transaction-v2-10",
+        "cli_command": "kubectl get deployment finsim-transaction-v2-10 -n default -o jsonpath='{.spec.template.spec.containers[0].envFrom}'",
+        "expected_output": "References to Secrets"
+      },
+      {
+        "step_number": 3,
+        "description": "Verify Secrets configuration in finsim-web-v2-10",
+        "cli_command": "kubectl get deployment finsim-web-v2-10 -n default -o jsonpath='{.spec.template.spec.containers[0].envFrom}'",
+        "expected_output": "References to Secrets"
+      },
+      {
+        "step_number": 4,
+        "description": "Verify if Secrets contain encrypted data",
+        "cli_command": "kubectl get secret finsim-django-v2-10-secret -n default -o jsonpath='{.data}' | jq 'keys'",
+        "expected_output": "List of Secret keys"
+      },
+      {
+        "step_number": 5,
+        "description": "Check logs to confirm that components are using Secrets correctly",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-django-v2-10 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=20 | grep -i 'secret\\|env'",
+        "expected_output": "Logs indicating correct use of environment variables from Secrets"
+      }
+    ],
+    "expected_result": "Environment variable encryption configuration is correct in all v2-10 components",
+    "oracle": "Verify that all components are configured to use Secrets and that Secrets exist",
+    "cli_commands": [
+      "kubectl get deployments -n default | grep v2-10",
+      "kubectl get deployment finsim-transaction-v2-10 -n default -o jsonpath='{.spec.template.spec.containers[0].envFrom}'",
+      "kubectl get deployment finsim-web-v2-10 -n default -o jsonpath='{.spec.template.spec.containers[0].envFrom}'",
+      "kubectl get secret finsim-django-v2-10-secret -n default -o jsonpath='{.data}'",
+      "kubectl logs $(kubectl get pods -l app=finsim-django-v2-10 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=20"
+    ]
+  }
+]

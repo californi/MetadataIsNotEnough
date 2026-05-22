@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_2/finsim-v2-2.yaml",
+    "version": "v2-2",
+    "description": "Fixed Hardcoded JWT Secret Keys (Rank 2)",
+    "base_version": "v1",
+    "fixes_applied": ["Hardcoded JWT Secret Keys"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {
+      "rank": 2,
+      "name": "Hardcoded JWT Secret Keys",
+      "severity": "Critical",
+      "status": "fixed",
+      "fix": "Moved JWT secret to Kubernetes Secret resource"
+    },
+    {"rank": 3, "status": "present"},
+    {"rank": 4, "status": "present"},
+    {"rank": 5, "status": "present"},
+    {"rank": 6, "status": "present"},
+    {"rank": 7, "status": "present"},
+    {"rank": 8, "status": "present"},
+    {"rank": 9, "status": "present"},
+    {"rank": 10, "status": "present"}
+  ],
+  "security_flags": {
+    "has_hardcoded_secrets": true,
+    "has_hardcoded_jwt": false,
+    "has_sql_injection_risk": true
+  }
+}

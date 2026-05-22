@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_8/finsim-v2-8.yaml",
+    "version": "v2-8",
+    "description": "Fixed Global CORS Configuration (Rank 8)",
+    "base_version": "v1",
+    "fixes_applied": ["Global CORS Configuration"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {"rank": 2, "status": "present"},
+    {"rank": 3, "status": "present"},
+    {"rank": 4, "status": "present"},
+    {"rank": 5, "status": "present"},
+    {"rank": 6, "status": "present"},
+    {"rank": 7, "status": "present"},
+    {
+      "rank": 8,
+      "name": "Global CORS Configuration",
+      "severity": "High",
+      "status": "fixed",
+      "fix": "Configured CORS with specific trusted origins"
+    },
+    {"rank": 9, "status": "present"},
+    {"rank": 10, "status": "present"}
+  ],
+  "security_flags": {
+    "has_global_cors": false,
+    "cors_origins": ["https://finsim.example.com", "https://app.finsim.example.com"]
+  }
+}

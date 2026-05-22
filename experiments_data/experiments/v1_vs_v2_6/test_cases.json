@@ -1,0 +1,131 @@
+[
+  {
+    "test_id": "TST-SEC-V2_6-1",
+    "name": "Verify debug mode disable in production for transaction-service v2-6",
+    "goal": "Test if debug mode is disabled in the production environment for transaction-service version 2-6",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "The 'default' namespace contains relevant implementations",
+      "The 'finsim-transaction-v2-6' deployment is running"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get details of the 'finsim-transaction-v2-6' deployment",
+        "cli_command": "kubectl get deployment finsim-transaction-v2-6 -n default",
+        "expected_output": "finsim-transaction-v2-6\t1\t1\t1h"
+      },
+      {
+        "step_number": 2,
+        "description": "Get details of the first pod of the 'finsim-transaction-v2-6' deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-6 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "^finsim-transaction-v2-6-[a-z0-9]{5}$"
+      },
+      {
+        "step_number": 3,
+        "description": "Execute internal inspection on the first pod of the 'finsim-transaction-v2-6' deployment",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v2-6 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- printenv | grep DEBUG",
+        "expected_output": "^DEBUG=off$"
+      }
+    ],
+    "expected_result": "Debug mode is disabled in the production environment for transaction-service version 2-6",
+    "oracle": "The 'printenv' command output in the pod should contain DEBUG=off",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v2-6 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-6 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v2-6 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- printenv | grep DEBUG"
+    ]
+  },
+  {
+    "test_id": "TS-001",
+    "name": "Transaction Processing test in transaction-service v2-6",
+    "goal": "Validate the transaction processing functionality in the new transaction-service version 2-6",
+    "preconditions": [
+      "The new transaction-service (finsim-transaction-v2-6) deployment must be running."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the list of replicas of the new transaction-service deployment.",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-6 -n default",
+        "expected_output": "One or more replicas of the new transaction-service deployment should be displayed."
+      },
+      {
+        "step_number": 2,
+        "description": "Start port forwarding for the new transaction-service deployment replica.",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-6 8080:8080 -n default",
+        "expected_output": "Port forwarding service should be started successfully."
+      },
+      {
+        "step_number": 3,
+        "description": "Request the transaction list from the new transaction-service via API.",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "The transaction list should be returned in JSON format."
+      },
+      {
+        "step_number": 4,
+        "description": "Simulate a transaction by sending a POST request to the new transaction-service.",
+        "cli_command": "curl -X POST http://localhost:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"Test transaction\"}'",
+        "expected_output": "The simulated transaction should be created successfully and returned in JSON format."
+      }
+    ],
+    "expected_result": "The new transaction-service should process transactions successfully.",
+    "oracle": "Check the transaction list before and after simulating a transaction to confirm if the transaction was added to the list.",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v2-6 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-6 -n default",
+      "kubectl port-forward service/finsim-transaction-v2-6 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "curl -X POST http://localhost:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"Test transaction\"}'"
+    ]
+  },
+  {
+    "test_id": "int-finsim-web-v2-6-django-v2-6",
+    "name": "Validates integration between web frontend version 2-6 and django backend version 2-6",
+    "goal": "Tests communication and data processing between the web frontend and django backend, both in version 2-6",
+    "preconditions": [
+      "finsim-web-v2-6 and finsim-django-v2-6 deployments are running in the same Kubernetes cluster namespace"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name of the finsim-web-v2-6 deployment",
+        "cli_command": "finsim-web-v2-6_pod=$(kubectl get pods -l app=finsim-web-v2-6 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "Pod name of the finsim-web-v2-6 deployment"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the pod name of the finsim-django-v2-6 deployment",
+        "cli_command": "finsim-django-v2-6_pod=$(kubectl get pods -l app=finsim-django-v2-6 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "Pod name of the finsim-django-v2-6 deployment"
+      },
+      {
+        "step_number": 3,
+        "description": "Execute a GET call on the /api/transactions endpoint of the web frontend",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json' --proxy socks5://127.0.0.1:9050",
+        "expected_output": "List of transactions generated by the backend"
+      },
+      {
+        "step_number": 4,
+        "description": "Execute a POST call on the /api/transactions endpoint of the django backend",
+        "cli_command": "kubectl exec -it ${finsim-django-v2-6_pod} -n default -- curl -X POST http://localhost:8000/api/transactions -H 'Content-Type: application/json' -d '{\"value\": 100, \"type\": \"Expense\", \"description\": \"Test expense\", \"date\": \"2023-01-01\"}'",
+        "expected_output": "Transaction created successfully"
+      },
+      {
+        "step_number": 5,
+        "description": "Execute a GET call on the /api/transactions endpoint of the web frontend to verify the newly created transaction",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json' --proxy socks5://127.0.0.1:9050",
+        "expected_output": "Updated transaction list with the newly created transaction"
+      }
+    ],
+    "expected_result": "The web frontend and django backend in version 2-6 should communicate and process data successfully",
+    "oracle": "Check the web frontend response for GET and POST calls on the /api/transactions endpoint",
+    "cli_commands": [
+      "finsim-web-v2-6_pod=$(kubectl get pods -l app=finsim-web-v2-6 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "finsim-django-v2-6_pod=$(kubectl get pods -l app=finsim-django-v2-6 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json' --proxy socks5://127.0.0.1:9050",
+      "kubectl exec -it ${finsim-django-v2-6_pod} -n default -- curl -X POST http://localhost:8000/api/transactions -H 'Content-Type: application/json' -d '{\"value\": 100, \"type\": \"Expense\", \"description\": \"Test expense\", \"date\": \"2023-01-01\"}'",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json' --proxy socks5://127.0.0.1:9050"
+    ]
+  }
+]

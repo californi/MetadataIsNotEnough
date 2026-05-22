@@ -1,0 +1,177 @@
+{
+  "timestamp": "",
+  "architecture": {
+    "components": [
+      {
+        "name": "finsim-transaction-v1",
+        "type": "Deployment",
+        "version": "current"
+      },
+      {
+        "name": "finsim-web-v1",
+        "type": "Deployment",
+        "version": "current"
+      },
+      {
+        "name": "finsim-django-v1",
+        "type": "Deployment",
+        "version": "current"
+      },
+      {
+        "name": "finsim-transaction-v2-9",
+        "type": "Deployment",
+        "version": "new"
+      },
+      {
+        "name": "finsim-web-v2-9",
+        "type": "Deployment",
+        "version": "new"
+      },
+      {
+        "name": "finsim-django-v2-9",
+        "type": "Deployment",
+        "version": "new"
+      }
+    ],
+    "interfaces": [],
+    "endpoints": []
+  },
+  "infrastructure": {
+    "resources": [
+      {
+        "component": "finsim-transaction-v1",
+        "container": "transaction-service",
+        "cpu_request": null,
+        "memory_request": null,
+        "version": "current"
+      },
+      {
+        "component": "finsim-web-v1",
+        "container": "web-frontend",
+        "cpu_request": null,
+        "memory_request": null,
+        "version": "current"
+      },
+      {
+        "component": "finsim-django-v1",
+        "container": "django-backend",
+        "cpu_request": null,
+        "memory_request": null,
+        "version": "current"
+      },
+      {
+        "component": "finsim-transaction-v2-9",
+        "container": "transaction-service",
+        "cpu_request": null,
+        "memory_request": null,
+        "version": "new"
+      },
+      {
+        "component": "finsim-web-v2-9",
+        "container": "web-frontend",
+        "cpu_request": null,
+        "memory_request": null,
+        "version": "new"
+      },
+      {
+        "component": "finsim-django-v2-9",
+        "container": "django-backend",
+        "cpu_request": null,
+        "memory_request": null,
+        "version": "new"
+      }
+    ],
+    "replicas": [
+      {
+        "component": "finsim-transaction-v1",
+        "replicas": 1,
+        "version": "current"
+      },
+      {
+        "component": "finsim-web-v1",
+        "replicas": 1,
+        "version": "current"
+      },
+      {
+        "component": "finsim-django-v1",
+        "replicas": 1,
+        "version": "current"
+      },
+      {
+        "component": "finsim-transaction-v2-9",
+        "replicas": 1,
+        "version": "new"
+      },
+      {
+        "component": "finsim-web-v2-9",
+        "replicas": 1,
+        "version": "new"
+      },
+      {
+        "component": "finsim-django-v2-9",
+        "replicas": 1,
+        "version": "new"
+      }
+    ],
+    "limits": [
+      {
+        "component": "finsim-transaction-v1",
+        "container": "transaction-service",
+        "cpu_limit": null,
+        "memory_limit": null,
+        "version": "current"
+      },
+      {
+        "component": "finsim-web-v1",
+        "container": "web-frontend",
+        "cpu_limit": null,
+        "memory_limit": null,
+        "version": "current"
+      },
+      {
+        "component": "finsim-django-v1",
+        "container": "django-backend",
+        "cpu_limit": null,
+        "memory_limit": null,
+        "version": "current"
+      },
+      {
+        "component": "finsim-transaction-v2-9",
+        "container": "transaction-service",
+        "cpu_limit": null,
+        "memory_limit": null,
+        "version": "new"
+      },
+      {
+        "component": "finsim-web-v2-9",
+        "container": "web-frontend",
+        "cpu_limit": null,
+        "memory_limit": null,
+        "version": "new"
+      },
+      {
+        "component": "finsim-django-v2-9",
+        "container": "django-backend",
+        "cpu_limit": null,
+        "memory_limit": null,
+        "version": "new"
+      }
+    ]
+  },
+  "changes": {
+    "added": [
+      "finsim-v2-9.yaml_0",
+      "finsim-v2-9.yaml_3",
+      "finsim-v2-9.yaml_1",
+      "finsim-v2-9.yaml_2"
+    ],
+    "removed": [
+      "finsim-v1.yaml_1",
+      "finsim-v1.yaml_2",
+      "finsim-v1.yaml_0",
+      "finsim-v1.yaml_3"
+    ],
+    "modified": [],
+    "summary": []
+  }
+}

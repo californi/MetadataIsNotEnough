@@ -1,0 +1,9 @@
+# Default experiment configuration
+model: "mistralai/Mixtral-8x7B-Instruct-v0.1"
+temperature: 0.7
+seeds: [1, 2, 3]
+max_tokens: 2000
+mock_mode: true
+
+
+

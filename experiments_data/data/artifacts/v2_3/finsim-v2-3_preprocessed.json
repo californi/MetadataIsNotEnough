@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_3/finsim-v2-3.yaml",
+    "version": "v2-3",
+    "description": "Fixed Hardcoded Flask Secret Keys (Rank 3)",
+    "base_version": "v1",
+    "fixes_applied": ["Hardcoded Flask Secret Keys"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {"rank": 2, "status": "present"},
+    {
+      "rank": 3,
+      "name": "Hardcoded Flask Secret Keys",
+      "severity": "Critical",
+      "status": "fixed",
+      "fix": "Moved Flask secret to Kubernetes Secret resource"
+    },
+    {"rank": 4, "status": "present"},
+    {"rank": 5, "status": "present"},
+    {"rank": 6, "status": "present"},
+    {"rank": 7, "status": "present"},
+    {"rank": 8, "status": "present"},
+    {"rank": 9, "status": "present"},
+    {"rank": 10, "status": "present"}
+  ],
+  "security_flags": {
+    "has_hardcoded_secrets": true,
+    "has_hardcoded_flask": false
+  }
+}

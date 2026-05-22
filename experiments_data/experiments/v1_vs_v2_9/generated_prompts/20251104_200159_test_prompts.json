@@ -1,0 +1,38 @@
+[
+  {
+    "test_id": 1,
+    "prompt_text": "Verify that the new 'finsim-secrets-v2-2' deployment is functioning correctly and does not introduce any performance issues.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 2,
+    "prompt_text": "Check that the 'deployment.yaml_0' modifications have not negatively impacted the performance of 'finsim-config-v1' component.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 3,
+    "prompt_text": "Ensure that the 'deployment.yaml_1' modifications have not introduced any performance regressions in the 'finsim-transaction-v1' component.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 4,
+    "prompt_text": "Validate that the 'deployment.yaml_2' changes have not caused any performance issues in the 'finsim-web-v1' component.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 5,
+    "prompt_text": "Examine the performance impact of the 'deployment.yaml_3' alterations on the 'finsim-django-v1' component.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 6,
+    "prompt_text": "Confirm that the 'openapi.yaml' modifications have not resulted in any performance degradation in the REST interface '/users/search' path.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  }
+]

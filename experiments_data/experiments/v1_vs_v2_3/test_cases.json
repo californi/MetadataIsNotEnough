@@ -1,0 +1,130 @@
+[
+  {
+    "test_id": "test-flask-secret-key-dynamic-v2_3",
+    "name": "Dynamic Flask Secret Keys generation test in finsim-web-v1, finsim-django-v2-3, finsim-web-v2-3 and finsim-transaction-v2-3",
+    "goal": "Verify if Flask Secret Keys are being generated dynamically instead of being hardcoded",
+    "preconditions": [
+      "The environment must be running with the versions mentioned in the metadata",
+      "Applications must be running and available via endpoints"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the name of the first pod of the current finsim-transaction-v1 version",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "^finsim-transaction-v1-[a-z0-9]+$"
+      },
+      {
+        "step_number": 2,
+        "description": "Execute the command to get the Flask Secret Key of finsim-transaction-v1",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'",
+        "expected_output": "^[0-9a-zA-Z\\-_=+]{32}$"
+      },
+      {
+        "step_number": 3,
+        "description": "Get the name of the first pod of the current finsim-web-v1 version",
+        "cli_command": "kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "^finsim-web-v1-[a-z0-9]+$"
+      },
+      {
+        "step_number": 4,
+        "description": "Execute the command to get the Flask Secret Key of finsim-web-v1",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'",
+        "expected_output": "^[0-9a-zA-Z\\-_=+]{32}$"
+      },
+      {
+        "step_number": 5,
+        "description": "Get the name of the first pod of the current finsim-django-v2-3 version",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-3 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "^finsim-django-v2-3-[a-z0-9]+$"
+      },
+      {
+        "step_number": 6,
+        "description": "Execute the command to get the Flask Secret Key of finsim-django-v2-3",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-django-v2-3 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'",
+        "expected_output": "^[0-9a-zA-Z\\-_=+]{32}$"
+      },
+      {
+        "step_number": 7,
+        "description": "Get the name of the first pod of the current finsim-web-v2-3 version",
+        "cli_command": "kubectl get pods -l app=finsim-web-v2-3 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "^finsim-web-v2-3-[a-z0-9]+$"
+      },
+      {
+        "step_number": 8,
+        "description": "Execute the command to get the Flask Secret Key of finsim-web-v2-3",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-3 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'",
+        "expected_output": "^[0-9a-zA-Z\\-_=+]{32}$"
+      }
+    ],
+    "expected_result": "All Flask Secret Keys must be generated dynamically and be unique",
+    "oracle": "Verify if the command outputs in the 'expected_output' field are reproduced",
+    "cli_commands": [
+      "kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'",
+      "kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'",
+      "kubectl get pods -l app=finsim-django-v2-3 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-django-v2-3 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'",
+      "kubectl get pods -l app=finsim-web-v2-3 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-3 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- python -c 'from your_app import app; print(app.secret_key)'"
+    ]
+  },
+  {
+    "test_id": "TST-001",
+    "name": "finsim-transaction-v1 functionality test after update to finsim-transaction-v2-3",
+    "goal": "Validate if existing functionalities in finsim-transaction-v1 continue to work correctly after the update to finsim-transaction-v2-3",
+    "preconditions": [
+      "finsim-transaction-v1 and finsim-transaction-v2-3 are running in the same namespace (e.g., default)",
+      "System resources (CPU and memory) are sufficient to run both transaction services in parallel"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the details of the transaction service v1 deployment",
+        "cli_command": "kubectl get deployment finsim-transaction-v1 -n default",
+        "expected_output": "finsim-transaction-v1 is running"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the details of the transaction service v1 pod",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default",
+        "expected_output": "finsim-transaction-v1-<some-suffix> is running"
+      },
+      {
+        "step_number": 3,
+        "description": "Execute a GET request to get transactions from the transaction service v1",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "List of transactions returned with status 200 OK"
+      },
+      {
+        "step_number": 4,
+        "description": "Get the logs of the transaction service v1 pod",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+        "expected_output": "Pod logs should show transactions being processed"
+      },
+      {
+        "step_number": 5,
+        "description": "Execute a POST request to add a transaction to the transaction service v1",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST http://localhost:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"Test Transaction\", \"timestamp\": \"2022-10-10T12:00:00\"}'",
+        "expected_output": "Transaction added with status 201 Created"
+      },
+      {
+        "step_number": 6,
+        "description": "Execute a GET request to get transactions from the transaction service v1 again",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "The new transaction should be listed with status 200 OK"
+      }
+    ],
+    "expected_result": "All transaction service v1 functionalities must work correctly after the update to finsim-transaction-v2-3",
+    "oracle": "Verify if the deployment, pod and log details of transaction service v1 are correct, and if GET and POST requests to add and list transactions are working as expected",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v1 -n default",
+      "kubectl get pods -l app=finsim-transaction-v1 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl logs $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST http://localhost:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"Test Transaction\", \"timestamp\": \"2022-10-10T12:00:00\"}'",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'"
+    ]
+  }
+]

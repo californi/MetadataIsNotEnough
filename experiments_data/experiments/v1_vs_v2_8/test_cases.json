@@ -1,0 +1,264 @@
+[
+  {
+    "test_id": "TST-SEC-001-v2_8",
+    "name": "Global CORS configuration test in finsim-web-v1",
+    "goal": "Verify if the Global CORS configuration is correct in the finsim-web-v1 component current version.",
+    "preconditions": [
+      "Kubernetes cluster is running.",
+      "finsim-web-v1 system resources are available in the default namespace.",
+      "kubectl credentials are correctly configured."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name of the finsim-web-v1 deployment.",
+        "cli_command": "kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-web-v1-[a-z0-9]+\\b"
+      },
+      {
+        "step_number": 2,
+        "description": "Access the container of the finsim-web-v1 pod.",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- /bin/sh",
+        "expected_output": "If you don't see a command prompt, try pressing enter."
+      },
+      {
+        "step_number": 3,
+        "description": "Check the CORS configuration file in finsim-web-v1.",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- cat /app/finance_app/settings.py",
+        "expected_output": "CORS_ORIGIN_WHITELIST = \\[\"http://finsim-ui-v1:8080\"\\]"
+      }
+    ],
+    "expected_result": "Global CORS configuration in finsim-web-v1 is correct with the domain http://finsim-ui-v1:8080 added to the CORS_ORIGIN_WHITELIST.",
+    "oracle": "Check the command output in step 3 to see if the domain is present in the list.",
+    "cli_commands": [
+      "kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- /bin/sh",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- cat /app/finance_app/settings.py"
+    ]
+  },
+  {
+    "test_id": "validate_finsim_transaction_v2_8",
+    "name": "Validate Finsim Transaction v2.8 functionality",
+    "goal": "This test case validates the transaction functionality of Finsim Transaction v2.8 deployment",
+    "preconditions": [
+      "Finsim Transaction v2.8, Finsim Web v2.8, and Finsim Django v2.8 are successfully deployed",
+      "Finsim Transaction v1 is running parallelly for comparison",
+      "Kubernetes cluster is accessible"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the details of Finsim Transaction v1 deployment",
+        "cli_command": "kubectl get deployment finsim-transaction-v1 -n default",
+        "expected_output": "finsim-transaction-v1\t1\t1\t10m"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the details of Finsim Transaction v2.8 deployment",
+        "cli_command": "kubectl get deployment finsim-transaction-v2-8 -n default",
+        "expected_output": "finsim-transaction-v2-8\t1\t1\t1m"
+      },
+      {
+        "step_number": 3,
+        "description": "Get the pods of Finsim Transaction v1 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default",
+        "expected_output": "<pod-name-1>, <pod-name-2>"
+      },
+      {
+        "step_number": 4,
+        "description": "Get the pods of Finsim Transaction v2.8 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-8 -n default",
+        "expected_output": "<pod-name-3>"
+      },
+      {
+        "step_number": 5,
+        "description": "Port-forward Finsim Transaction v1 service",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080"
+      },
+      {
+        "step_number": 6,
+        "description": "Make a GET request to Finsim Transaction v1 API",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "JSON response containing transaction data from Finsim Transaction v1"
+      },
+      {
+        "step_number": 7,
+        "description": "Port-forward Finsim Transaction v2.8 service",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-8 8081:8080 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8081 -> 8080"
+      },
+      {
+        "step_number": 8,
+        "description": "Make a GET request to Finsim Transaction v2.8 API",
+        "cli_command": "curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "JSON response containing transaction data from Finsim Transaction v2.8"
+      },
+      {
+        "step_number": 9,
+        "description": "Compare the transaction data from Finsim Transaction v1 and Finsim Transaction v2.8",
+        "cli_command": "finsim_transaction_v1_output = JSON response from step 6\nfinsim_transaction_v2_8_output = JSON response from step 8\npython -c \"import json; print(json.dumps(json.loads(finsim_transaction_v1_output) == json.loads(finsim_transaction_v2_8_output), indent=2))\"",
+        "expected_output": "true"
+      }
+    ],
+    "expected_result": "Finsim Transaction v2.8 functions similarly to Finsim Transaction v1",
+    "oracle": "Comparison of transaction data from Finsim Transaction v1 and Finsim Transaction v2.8",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v1 -n default",
+      "kubectl get deployment finsim-transaction-v2-8 -n default",
+      "kubectl get pods -l app=finsim-transaction-v1 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-8 -n default",
+      "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl port-forward service/finsim-transaction-v2-8 8081:8080 -n default",
+      "curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'",
+      "python -c \"import json; print(json.dumps(json.loads(finsim_transaction_v1_output) == json.loads(finsim_transaction_v2_8_output), indent=2))\""
+    ]
+  },
+  {
+    "test_id": "int-finsim-web-v2-8-finsim-transaction-v2-8",
+    "name": "Integration test between finsim-web-v2-8 and finsim-transaction-v2-8",
+    "goal": "Verify if the finsim-web-v2-8 and finsim-transaction-v2-8 components are communicating correctly",
+    "preconditions": [
+      "The finsim-web-v2-8 and finsim-transaction-v2-8 components must be running in the same namespace"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name of the finsim-web-v2-8 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-web-v2-8 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "A valid pod name (e.g., finsim-web-v2-8-xxxxx)"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the pod name of the finsim-transaction-v2-8 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-8 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "A valid pod name (e.g., finsim-transaction-v2-8-xxxxx)"
+      },
+      {
+        "step_number": 3,
+        "description": "Start port-forwarding for the /api/transactions endpoint of the finsim-transaction-v2-8 service",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-8 8080:8080 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080"
+      },
+      {
+        "step_number": 4,
+        "description": "Make a GET request to the /api/transactions endpoint and verify the response status",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json' -s | jq '.status'",
+        "expected_output": "\"success\""
+      },
+      {
+        "step_number": 5,
+        "description": "Get the last 100 lines of logs from the finsim-transaction-v2-8 deployment pod",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+        "expected_output": "Valid log output from the finsim-transaction-v2-8 service"
+      }
+    ],
+    "expected_result": "Test passes if the finsim-web-v2-8 and finsim-transaction-v2-8 components are communicating correctly and response statuses are successful",
+    "oracle": "Verify if the response status in step 4 is 'success' and if the log output in step 5 does not indicate errors",
+    "cli_commands": [
+      "kubectl get deployment finsim-web-v2-8 -n default",
+      "kubectl get pods -l app=finsim-web-v2-8 -n default",
+      "kubectl get deployment finsim-transaction-v2-8 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-8 -n default",
+      "kubectl port-forward service/finsim-transaction-v2-8 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100"
+    ]
+  },
+  {
+    "test_id": "TST-SEC-NET-POL-v2-8",
+    "name": "Network Policy Implementation test in finsim-transaction-v2-8",
+    "goal": "Verify if Network Policies were correctly implemented to isolate the finsim-transaction-v2-8 component",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "The finsim-transaction-v2-8, finsim-web-v2-8 and finsim-django-v2-8 components are running",
+      "Network Policies have been applied"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify if the Network Policy exists for finsim-transaction-v2-8",
+        "cli_command": "kubectl get networkpolicy -n default | grep finsim-transaction-v2-8",
+        "expected_output": "finsim-transaction-v2-8-network-policy"
+      },
+      {
+        "step_number": 2,
+        "description": "Get Network Policy details",
+        "cli_command": "kubectl get networkpolicy finsim-transaction-v2-8-network-policy -n default -o yaml",
+        "expected_output": "Network Policy with isolation rules"
+      },
+      {
+        "step_number": 3,
+        "description": "Verify if the finsim-transaction-v2-8 pods are isolated",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-8 -n default -o jsonpath='{.items[*].metadata.name}'",
+        "expected_output": "finsim-transaction-v2-8-*"
+      },
+      {
+        "step_number": 4,
+        "description": "Test connectivity between components (should be blocked by Network Policy)",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -v http://finsim-transaction-v2-8:8080/api/transactions",
+        "expected_output": "Connection timeout or connectivity error (expected due to Network Policy)"
+      }
+    ],
+    "expected_result": "Network Policy is implemented and correctly isolates the finsim-transaction-v2-8 component",
+    "oracle": "Verify that the Network Policy exists and that connectivity between components is controlled",
+    "cli_commands": [
+      "kubectl get networkpolicy -n default | grep finsim-transaction-v2-8",
+      "kubectl get networkpolicy finsim-transaction-v2-8-network-policy -n default -o yaml",
+      "kubectl get pods -l app=finsim-transaction-v2-8 -n default",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -v http://finsim-transaction-v2-8:8080/api/transactions"
+    ]
+  },
+  {
+    "test_id": "TST-INT-NET-POL-v2-8",
+    "name": "Integration test between components with Network Policy in v2-8",
+    "goal": "Verify if the integration between finsim-web-v2-8, finsim-transaction-v2-8 and finsim-django-v2-8 works correctly with active Network Policies",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "All v2-8 components are running",
+      "Network Policies allow communication between authorized components"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify status of v2-8 deployments",
+        "cli_command": "kubectl get deployments -n default | grep v2-8",
+        "expected_output": "finsim-transaction-v2-8, finsim-web-v2-8, finsim-django-v2-8"
+      },
+      {
+        "step_number": 2,
+        "description": "Port-forward to finsim-transaction-v2-8",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-8 8080:8080 -n default &",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080"
+      },
+      {
+        "step_number": 3,
+        "description": "Test transactions API via port-forward",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "List of transactions in JSON format"
+      },
+      {
+        "step_number": 4,
+        "description": "Check finsim-django-v2-8 logs for communication",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-django-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=50 | grep -i transaction",
+        "expected_output": "Logs showing communication with finsim-transaction-v2-8"
+      },
+      {
+        "step_number": 5,
+        "description": "Test complete integration: create transaction via web and verify in transaction",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST http://finsim-transaction-v2-8:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"Test\"}'",
+        "expected_output": "Transaction created successfully (status 201)"
+      }
+    ],
+    "expected_result": "Integration between components works correctly even with active Network Policies",
+    "oracle": "Verify that requests between authorized components are successful",
+    "cli_commands": [
+      "kubectl get deployments -n default | grep v2-8",
+      "kubectl port-forward service/finsim-transaction-v2-8 8080:8080 -n default &",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl logs $(kubectl get pods -l app=finsim-django-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=50",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-8 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST http://finsim-transaction-v2-8:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"Test\"}'"
+    ]
+  }
+]

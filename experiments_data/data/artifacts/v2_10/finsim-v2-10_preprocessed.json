@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_10/finsim-v2-10.yaml",
+    "version": "v2-10",
+    "description": "Fixed Unvalidated Token Injection (Rank 10)",
+    "base_version": "v1",
+    "fixes_applied": ["Unvalidated Token Injection"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {"rank": 2, "status": "present"},
+    {"rank": 3, "status": "present"},
+    {"rank": 4, "status": "present"},
+    {"rank": 5, "status": "present"},
+    {"rank": 6, "status": "present"},
+    {"rank": 7, "status": "present"},
+    {"rank": 8, "status": "present"},
+    {"rank": 9, "status": "present"},
+    {
+      "rank": 10,
+      "name": "Unvalidated Token Injection",
+      "severity": "High",
+      "status": "fixed",
+      "fix": "Implemented proper token validation before injection"
+    }
+  ],
+  "security_flags": {
+    "has_unvalidated_tokens": false,
+    "token_validation_enabled": true
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_5/finsim-v2-5.yaml",
+    "version": "v2-5",
+    "description": "Fixed Token Logging to Console (Rank 5)",
+    "base_version": "v1",
+    "fixes_applied": ["Token Logging to Console"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {"rank": 2, "status": "present"},
+    {"rank": 3, "status": "present"},
+    {"rank": 4, "status": "present"},
+    {
+      "rank": 5,
+      "name": "Token Logging to Console",
+      "severity": "High",
+      "status": "fixed",
+      "fix": "Removed all token logging and implemented secure logging practices"
+    },
+    {"rank": 6, "status": "present"},
+    {"rank": 7, "status": "present"},
+    {"rank": 8, "status": "present"},
+    {"rank": 9, "status": "present"},
+    {"rank": 10, "status": "present"}
+  ],
+  "security_flags": {
+    "has_token_logging": false
+  }
+}

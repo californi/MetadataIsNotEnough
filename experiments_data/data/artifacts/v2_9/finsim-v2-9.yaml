@@ -1,0 +1,113 @@
+# Finsim Version 2.9 - Fixed Outdated Django Framework
+# Evolved from v1 - ONLY fixes Rank 9: Outdated Django Framework
+# All other vulnerabilities remain present
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finsim-config-v2-9
+  namespace: default
+data:
+  # VULNERABILITY STILL PRESENT: Hardcoded Flask Secret Keys
+  FLASK_SECRET_KEY: "dev-secret-key-change-in-production"
+  JWT_SECRET_KEY: "jwt-secret-123"
+  
+  # VULNERABILITY STILL PRESENT: Debug Mode Enabled
+  DEBUG: "True"
+  
+  # VULNERABILITY STILL PRESENT: Wildcard ALLOWED_HOSTS
+  ALLOWED_HOSTS: "*"
+  
+  # VULNERABILITY STILL PRESENT: Global CORS
+  CORS_ENABLED: "True"
+  CORS_ORIGINS: "*"
+  
+  # FIX: Updated Django Framework
+  DJANGO_VERSION: "4.2.7"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-transaction-v2-9
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-transaction
+      version: v2-9
+  template:
+    metadata:
+      labels:
+        app: finsim-transaction
+        version: v2-9
+    spec:
+      containers:
+      - name: transaction-service
+        image: finsim-transaction:1.0
+        ports:
+        - containerPort: 5000
+        env:
+        - name: FLASK_SECRET_KEY
+          value: "dev-secret-key-change-in-production"
+        - name: JWT_SECRET_KEY
+          value: "jwt-secret-123"
+        - name: DEBUG
+          value: "True"
+        - name: CORS_ENABLED
+          value: "True"
+        - name: CORS_ORIGINS
+          value: "*"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-web-v2-9
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-web
+      version: v2-9
+  template:
+    metadata:
+      labels:
+        app: finsim-web
+        version: v2-9
+    spec:
+      containers:
+      - name: web-frontend
+        image: finsim-web:1.0
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-django-v2-9
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-django
+      version: v2-9
+  template:
+    metadata:
+      labels:
+        app: finsim-django
+        version: v2-9
+    spec:
+      containers:
+      - name: django-backend
+        image: finsim-django:4.2.7
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DEBUG
+          value: "True"
+        - name: ALLOWED_HOSTS
+          value: "*"
+        - name: DJANGO_VERSION
+          value: "4.2.7"

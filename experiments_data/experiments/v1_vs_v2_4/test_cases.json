@@ -1,0 +1,157 @@
+[
+  {
+    "test_id": "TS001",
+    "name": "Test TS001 (commands extracted from LLM)",
+    "goal": "Verify if the token is not stored in localStorage in the fixed version of finsim-web-v1.",
+    "preconditions": [],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Step 1 extracted from LLM response",
+        "cli_command": "kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 2,
+        "description": "Step 2 extracted from LLM response",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST -d 'username=testuser&password=testpassword' http://finsim-django-v2-4-service:8000/api/auth/login/",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 3,
+        "description": "Step 3 extracted from LLM response",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -I -X GET http://finsim-django-v2-4-service:8000/api/transactions/ | grep Set-Cookie",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 4,
+        "description": "Step 4 extracted from LLM response",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- bash -c 'node -e \\",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 5,
+        "description": "Step 5 extracted from LLM response",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- bash -c 'node -e \\",
+        "expected_output": "N/A"
+      }
+    ],
+    "expected_result": "N/A",
+    "oracle": "N/A",
+    "cli_commands": [
+      "kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST -d 'username=testuser&password=testpassword' http://finsim-django-v2-4-service:8000/api/auth/login/",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -I -X GET http://finsim-django-v2-4-service:8000/api/transactions/ | grep Set-Cookie",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- bash -c 'node -e \\",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2.4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- bash -c 'node -e \\"
+    ],
+    "_parsing_error": "JSON parsing error: Invalid \\escape: line 30 column 186 (char 1797)",
+    "_extracted_from_raw": true
+  },
+  {
+    "test_id": "T-FNS-001-V2.4",
+    "name": "Login functionality test in version v2.4",
+    "goal": "Verify if the login functionality was fixed in version v2.4 of the finsim-web-v2-4, finsim-transaction-v2-4 and finsim-django-v2-4 components.",
+    "preconditions": [
+      "The finsim-web-v2-4, finsim-transaction-v2-4 and finsim-django-v2-4 components must be running.",
+      "Services associated with these components must be accessible."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name of the finsim-web-v2-4 deployment.",
+        "cli_command": "finsim-web-pod=$(kubectl get pods -l app=finsim-web-v2-4 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "Pod name of the finsim-web-v2-4 deployment."
+      },
+      {
+        "step_number": 2,
+        "description": "Execute the login command on the finsim-web-v2-4 deployment pod instance.",
+        "cli_command": "kubectl exec -it $finsim-web-pod -n default -- curl -X POST http://finsim-django-service:5000/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'",
+        "expected_output": "{\"token\": \"<token-value>\"}."
+      },
+      {
+        "step_number": 3,
+        "description": "Get the pod name of the finsim-transaction-v2-4 deployment.",
+        "cli_command": "finsim-transaction-pod=$(kubectl get pods -l app=finsim-transaction-v2-4 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "Pod name of the finsim-transaction-v2-4 deployment."
+      },
+      {
+        "step_number": 4,
+        "description": "Execute the login command on the finsim-transaction-v2-4 deployment pod instance.",
+        "cli_command": "kubectl exec -it $finsim-transaction-pod -n default -- curl -X POST http://finsim-django-service:5000/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'",
+        "expected_output": "{\"token\": \"<token-value>\"}."
+      },
+      {
+        "step_number": 5,
+        "description": "Get the pod name of the finsim-django-v2-4 deployment.",
+        "cli_command": "finsim-django-pod=$(kubectl get pods -l app=finsim-django-v2-4 -n default -o jsonpath='{.items[0].metadata.name}')",
+        "expected_output": "Pod name of the finsim-django-v2-4 deployment."
+      },
+      {
+        "step_number": 6,
+        "description": "Execute the login command on the finsim-django-v2-4 deployment pod instance.",
+        "cli_command": "kubectl exec -it $finsim-django-pod -n default -- curl -X POST http://finsim-django-service:5000/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'",
+        "expected_output": "{\"token\": \"<token-value>\"}."
+      }
+    ],
+    "expected_result": "All components should return a valid login token when executing the login command.",
+    "oracle": "Verify if the returned login token is valid and is not null or empty.",
+    "cli_commands": [
+      "finsim-web-pod=$(kubectl get pods -l app=finsim-web-v2-4 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "kubectl exec -it $finsim-web-pod -n default -- curl -X POST http://finsim-django-service:5000/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'",
+      "finsim-transaction-pod=$(kubectl get pods -l app=finsim-transaction-v2-4 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "kubectl exec -it $finsim-transaction-pod -n default -- curl -X POST http://finsim-django-service:5000/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'",
+      "finsim-django-pod=$(kubectl get pods -l app=finsim-django-v2-4 -n default -o jsonpath='{.items[0].metadata.name}')",
+      "kubectl exec -it $finsim-django-pod -n default -- curl -X POST http://finsim-django-service:5000/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'"
+    ]
+  },
+  {
+    "test_id": "TS003",
+    "name": "Test TS003 (commands extracted from LLM)",
+    "goal": "Validate the integration between the finsim-web-v2-4, finsim-transaction-v2-4 and finsim-django-v2-4 components in the fixed version.",
+    "preconditions": [],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Step 1 extracted from LLM response",
+        "cli_command": "kubectl get deployment finsim-transaction-v2-4 -n default",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 2,
+        "description": "Step 2 extracted from LLM response",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-4 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 3,
+        "description": "Step 3 extracted from LLM response",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v2-4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X GET http://finsim-transaction-service:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 4,
+        "description": "Step 4 extracted from LLM response",
+        "cli_command": "kubectl get deployment finsim-django-v2-4 -n default",
+        "expected_output": "N/A"
+      },
+      {
+        "step_number": 5,
+        "description": "Step 5 extracted from LLM response",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-4 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "N/A"
+      }
+    ],
+    "expected_result": "N/A",
+    "oracle": "N/A",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v2-4 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-4 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v2-4 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X GET http://finsim-transaction-service:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl get deployment finsim-django-v2-4 -n default",
+      "kubectl get pods -l app=finsim-django-v2-4 -n default -o jsonpath='{.items[0].metadata.name}'"
+    ],
+    "_parsing_error": "JSON parsing error: Unterminated string starting at: line 83 column 5 (char 5036)",
+    "_extracted_from_raw": true
+  }
+]

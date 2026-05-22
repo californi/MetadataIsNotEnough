@@ -1,0 +1,62 @@
+[
+  {
+    "test_id": 1,
+    "prompt_text": "Verify the performance of the new 'finsim-secrets-v2-2' deployment in the system.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 2,
+    "prompt_text": "Check the correct behavior of the modified 'finsim-config-v2-2' deployment in the system.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 3,
+    "prompt_text": "Ensure the correct behavior of the modified 'finsim-transaction-v2-2' deployment in the system.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 4,
+    "prompt_text": "Validate the correct behavior of the modified 'finsim-web-v2-2' deployment in the system.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 5,
+    "prompt_text": "Test the correct behavior of the modified 'finsim-django-v2-2' deployment in the system.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 6,
+    "prompt_text": "Verify the correct behavior of the added 'deployment.yaml_4' configuration in the system.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 7,
+    "prompt_text": "Check the performance of the new 'finsim-secrets-v2-2' deployment under load.",
+    "test_type": "Performance",
+    "priority": "medium"
+  },
+  {
+    "test_id": 8,
+    "prompt_text": "Test the compatibility of the new 'finsim-secrets-v2-2' deployment with other components in the system.",
+    "test_type": "Integration",
+    "priority": "medium"
+  },
+  {
+    "test_id": 9,
+    "prompt_text": "Verify the correct behavior of the new '/users/search' REST endpoint in the system.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 10,
+    "prompt_text": "Test the security of the new '/users/search' REST endpoint in the system.",
+    "test_type": "Security",
+    "priority": "medium"
+  }
+]

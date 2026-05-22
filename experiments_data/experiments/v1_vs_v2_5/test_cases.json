@@ -1,0 +1,155 @@
+[
+  {
+    "test_id": "TS-SEC-V2_5-001",
+    "name": "Security test: token printing verification in console for transaction-service",
+    "goal": "Verify if authentication tokens are not being printed to the console for the transaction-service in version v2_5",
+    "preconditions": [
+      "Kubernetes cluster is running and accessible",
+      "New deployments of version v2_5 are running in the same namespace as the current version",
+      "There should be no other HTTP requests being made during the test"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the list of replicas of the finsim-transaction-v1 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default",
+        "expected_output": "One or more replicas of the finsim-transaction-v1 deployment should be running"
+      },
+      {
+        "step_number": 2,
+        "description": "Perform a port-forward to the service/finsim-transaction-v1",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+        "expected_output": "Port-forward performed successfully"
+      },
+      {
+        "step_number": 3,
+        "description": "Make a GET request to the /api/transactions endpoint of the transaction-service",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'"
+      },
+      {
+        "step_number": 4,
+        "description": "Verify the absence of authentication tokens in the transaction-service container log",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100"
+      },
+      {
+        "step_number": 5,
+        "description": "Perform the same steps 3 and 4 for the finsim-transaction-v2-5 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-5 -n default; kubectl port-forward service/finsim-transaction-v2-5 8081:8080 -n default; curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'; kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100"
+      }
+    ],
+    "expected_result": "No authentication tokens should be printed to the console for both versions of the transaction-service",
+    "oracle": "Check the container log output of the transaction-service for both versions",
+    "cli_commands": [
+      "kubectl get pods -l app=finsim-transaction-v1 -n default",
+      "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl logs $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+      "kubectl get pods -l app=finsim-transaction-v2-5 -n default",
+      "kubectl port-forward service/finsim-transaction-v2-5 8081:8080 -n default",
+      "curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'",
+      "kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100"
+    ]
+  },
+  {
+    "test_id": "T001",
+    "name": "Transaction creation test in transaction-service",
+    "goal": "Validate the transaction creation functionality in the new transaction-service deployment (v2_5)",
+    "preconditions": [
+      "The transaction-service v2_5 deployment must be running in the default namespace",
+      "The load balancing service for transaction-service v2_5 must be running in the default namespace"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify if the transaction-service v2_5 deployment is running",
+        "cli_command": "kubectl get deployment finsim-transaction-v2-5 -n default",
+        "expected_output": "finsim-transaction-v2-5\t1\t1\t24h"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the name of the first pod of the transaction-service v2_5 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "a-valid-pod-finsim-transaction-v2-5"
+      },
+      {
+        "step_number": 3,
+        "description": "Open a port-forwarding session for the transaction-service v2_5 pod",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-5 8080:8080 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080"
+      },
+      {
+        "step_number": 4,
+        "description": "Create a transaction using the '/api/transactions' endpoint of transaction-service v2_5",
+        "cli_command": "curl -X POST http://localhost:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"test transaction\"}'",
+        "expected_output": "{\"id\":\"1\",\"amount\":100,\"description\":\"test transaction\",\"created_at\":\"2025-11-06T03:35:21.401106Z\"}"
+      }
+    ],
+    "expected_result": "Transaction creation should be executed successfully using the '/api/transactions' endpoint of transaction-service v2_5",
+    "oracle": "Check the HTTP status of the response to the 'curl' command (should be 201 - Created) and validate the structure and content of the JSON response",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v2-5 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl port-forward service/finsim-transaction-v2-5 8080:8080 -n default",
+      "curl -X POST http://localhost:8080/api/transactions -H 'Content-Type: application/json' -d '{\"amount\": 100, \"description\": \"test transaction\"}'"
+    ]
+  },
+  {
+    "test_id": "int-val-transaction-service-django-backend-v2_5",
+    "name": "Validates integration between transaction-service and django-backend (version 2.5)",
+    "goal": "Tests communication and functionality between the transaction-service and django-backend service in version 2.5",
+    "preconditions": [
+      "finsim-transaction-v2-5 and finsim-django-v2-5 deployments are running in the same namespace (e.g., default)",
+      "There are no other tests in progress that could interfere with this test"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pods of the finsim-transaction-v2-5 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-5 -n default",
+        "expected_output": "One or more pods should be listed"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the pods of the finsim-django-v2-5 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-5 -n default",
+        "expected_output": "One or more pods should be listed"
+      },
+      {
+        "step_number": 3,
+        "description": "Start a port-forward for the finsim-transaction-v2-5 service",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-5 8080:8080 -n default",
+        "expected_output": "Port-forward started"
+      },
+      {
+        "step_number": 4,
+        "description": "Send a GET request for transaction list to the transaction-service",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "List of transactions in JSON format"
+      },
+      {
+        "step_number": 5,
+        "description": "Get the logs of the first pod of the finsim-transaction-v2-5 deployment",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+        "expected_output": "Logs should contain information about received and processed requests"
+      },
+      {
+        "step_number": 6,
+        "description": "Execute an example action on the transaction-service to ensure correct functionality",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- <command_to_execute_example_action>",
+        "expected_output": "Output of the example action execution in JSON format"
+      }
+    ],
+    "expected_result": "Test is successful if the transaction-service and django-backend services are communicating and working correctly in version 2.5",
+    "oracle": "Examine command outputs and verify if they match expectations",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v2-5 -n default",
+      "kubectl get deployment finsim-django-v2-5 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-5 -n default",
+      "kubectl get pods -l app=finsim-django-v2-5 -n default",
+      "kubectl port-forward service/finsim-transaction-v2-5 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v2-5 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- <command_to_execute_example_action>"
+    ]
+  }
+]

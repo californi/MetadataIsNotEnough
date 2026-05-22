@@ -1,0 +1,38 @@
+[
+  {
+    "test_id": 1,
+    "prompt_text": "Verify that the new endpoint '/users/search' is available and returns a valid response.",
+    "test_type": "API Contract",
+    "priority": "high"
+  },
+  {
+    "test_id": 2,
+    "prompt_text": "Confirm that the existing endpoints '/users' and '/users/{id}' work as expected with the new replicas and memory limit.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 3,
+    "prompt_text": "Ensure that the 'GET' request to '/users/{id}' returns the correct user data with the new deployments.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 4,
+    "prompt_text": "Validate that the 'GET' request to '/users' returns a list of users with the new deployments.",
+    "test_type": "Functional",
+    "priority": "high"
+  },
+  {
+    "test_id": 5,
+    "prompt_text": "Perform basic performance smoke tests using the new replicas and memory limit.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 6,
+    "prompt_text": "Verify that the API contract changes in 'openapi.yaml' and 'deployment.yaml' are correctly implemented.",
+    "test_type": "API Contract",
+    "priority": "high"
+  }
+]

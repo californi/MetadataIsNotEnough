@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_1/finsim-v2-1.yaml",
+    "resource_count": 4,
+    "version": "v2-1",
+    "description": "Fixed SQL Injection vulnerability (Rank 1)",
+    "base_version": "v1",
+    "fixes_applied": ["SQL Injection"]
+  },
+  "vulnerabilities": [
+    {
+      "rank": 1,
+      "name": "SQL Injection in Transaction Processing",
+      "severity": "Critical",
+      "status": "fixed",
+      "fix": "Implemented parameterized queries and input validation"
+    },
+    {
+      "rank": 2,
+      "name": "Hardcoded JWT Secret Keys",
+      "severity": "Critical",
+      "status": "present"
+    },
+    {
+      "rank": 3,
+      "name": "Hardcoded Flask Secret Keys",
+      "severity": "Critical",
+      "status": "present"
+    },
+    {
+      "rank": 4,
+      "name": "Token Storage in localStorage",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 5,
+      "name": "Token Logging to Console",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 6,
+      "name": "Debug Mode Enabled in Production",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 7,
+      "name": "Wildcard ALLOWED_HOSTS",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 8,
+      "name": "Global CORS Configuration",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 9,
+      "name": "Outdated Django Framework",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 10,
+      "name": "Unvalidated Token Injection",
+      "severity": "High",
+      "status": "present"
+    }
+  ],
+  "specs": {
+    "deployments": [
+      {
+        "name": "finsim-transaction-v2-1",
+        "image": "finsim-transaction:2.1",
+        "env_additions": ["USE_PARAMETERIZED_QUERIES", "VALIDATE_SQL_INPUT"]
+      }
+    ]
+  },
+  "security_flags": {
+    "has_hardcoded_secrets": true,
+    "has_sql_injection_risk": false,
+    "has_debug_enabled": true,
+    "has_wildcard_hosts": true,
+    "has_global_cors": true,
+    "has_unsafe_token_storage": true,
+    "has_token_logging": true,
+    "has_unvalidated_tokens": true,
+    "has_outdated_django": true
+  }
+}

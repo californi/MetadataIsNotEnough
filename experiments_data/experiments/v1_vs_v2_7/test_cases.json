@@ -1,0 +1,152 @@
+[
+  {
+    "test_id": "TST-SEC-20251105-220535-001",
+    "name": "Wildcard ALLOWED_HOSTS security test in finsim-transaction-v1 and finsim-transaction-v2-7",
+    "goal": "Verify if the wildcard ALLOWED_HOSTS was removed in finsim-transaction-v1 and finsim-transaction-v2-7",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "finsim-transaction-v1 and finsim-transaction-v2-7 deployments are running",
+      "Deployment specifications have not been recently changed"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pods for the finsim-transaction-v1 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default",
+        "expected_output": "One or more pods should be displayed, example: finsim-transaction-v1-xxxxxxxxxx-xxx"
+      },
+      {
+        "step_number": 2,
+        "description": "Access the django-backend container in the first pod of the finsim-transaction-v1 deployment",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- /bin/bash",
+        "expected_output": "Container should be accessed successfully"
+      },
+      {
+        "step_number": 3,
+        "description": "Check the content of the ALLOWED_HOSTS variable in the settings.py file in the django-backend container",
+        "cli_command": "cat /app/finsim_project/settings.py",
+        "expected_output": "The wildcard (*) should be removed from ALLOWED_HOSTS, example: ALLOWED_HOSTS = ['example.com', 'localhost', '127.0.0.1']"
+      },
+      {
+        "step_number": 4,
+        "description": "Repeat steps 1 to 3 for the finsim-transaction-v2-7 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-7 -n default",
+        "expected_output": "One or more pods should be displayed, example: finsim-transaction-v2-7-xxxxxxxxxx-xxx"
+      }
+    ],
+    "expected_result": "The wildcard (*) should be removed from ALLOWED_HOSTS in both deployments",
+    "oracle": "Examine the content of ALLOWED_HOSTS in the settings.py files in each container of the Deployments",
+    "cli_commands": [
+      "kubectl get pods -l app=finsim-transaction-v1 -n default",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- /bin/bash",
+      "cat /app/finsim_project/settings.py",
+      "kubectl get pods -l app=finsim-transaction-v2-7 -n default",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-transaction-v2-7 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- /bin/bash",
+      "cat /app/finsim_project/settings.py"
+    ]
+  },
+  {
+    "test_id": "T001",
+    "name": "Functional transaction processing test in finsim-transaction-v1 and finsim-transaction-v2-7",
+    "goal": "Validate the transaction processing capability in both versions of the system.",
+    "preconditions": [
+      "finsim-transaction-v1 and finsim-transaction-v2-7 components are running.",
+      "All pods associated with finsim-transaction-v1 and finsim-transaction-v2-7 components are ready."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the list of replicas of the finsim-transaction-v1 component.",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default",
+        "expected_output": "One or more replicas of the finsim-transaction-v1 component should be displayed."
+      },
+      {
+        "step_number": 2,
+        "description": "Get the list of replicas of the finsim-transaction-v2-7 component.",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-7 -n default",
+        "expected_output": "One or more replicas of the finsim-transaction-v2-7 component should be displayed."
+      },
+      {
+        "step_number": 3,
+        "description": "Make a GET request to finsim-transaction-v1 to get information about transactions.",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default && curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "A list of transactions should be returned in JSON format."
+      },
+      {
+        "step_number": 4,
+        "description": "Make a GET request to finsim-transaction-v2-7 to get information about transactions.",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-7 8081:8080 -n default && curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "A list of transactions should be returned in JSON format."
+      }
+    ],
+    "expected_result": "The finsim-transaction-v1 and finsim-transaction-v2-7 components should process and return information about transactions correctly.",
+    "oracle": "Verify if the returned data is consistent with expected transactions.",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v1 -n default",
+      "kubectl get pods -l app=finsim-transaction-v1 -n default",
+      "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+      "kubectl get deployment finsim-transaction-v2-7 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-7 -n default",
+      "kubectl port-forward service/finsim-transaction-v2-7 8081:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'"
+    ]
+  },
+  {
+    "test_id": "int-001-v2_7",
+    "name": "Integration test between finsim-web-v1, finsim-web-v2-7, finsim-django-v1 and finsim-django-v2-7",
+    "goal": "Validate communication and functionality between the specified versions of components",
+    "preconditions": [
+      "finsim-web-v1, finsim-web-v2-7, finsim-django-v1 and finsim-django-v2-7 components are running in the same Kubernetes namespace",
+      "Component resources and limits are configured according to the provided metadata"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the list of replicas of the finsim-web-v1 deployment",
+        "cli_command": "kubectl get deployment finsim-web-v1 -n default",
+        "expected_output": "NAME\tREADY\tUP-TO-DATE\tAVAILABLE\tAGE\nfinsim-web-v1\t1/1\t1\t1\t3h51m"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the list of replicas of the finsim-web-v2-7 deployment",
+        "cli_command": "kubectl get deployment finsim-web-v2-7 -n default",
+        "expected_output": "NAME\tREADY\tUP-TO-DATE\tAVAILABLE\tAGE\nfinsim-web-v2-7\t1/1\t1\t1\t3h51m"
+      },
+      {
+        "step_number": 3,
+        "description": "Get the list of replicas of the finsim-django-v1 deployment",
+        "cli_command": "kubectl get deployment finsim-django-v1 -n default",
+        "expected_output": "NAME\tREADY\tUP-TO-DATE\tAVAILABLE\tAGE\nfinsim-django-v1\t1/1\t1\t1\t3h51m"
+      },
+      {
+        "step_number": 4,
+        "description": "Get the list of replicas of the finsim-django-v2-7 deployment",
+        "cli_command": "kubectl get deployment finsim-django-v2-7 -n default",
+        "expected_output": "NAME\tREADY\tUP-TO-DATE\tAVAILABLE\tAGE\nfinsim-django-v2-7\t1/1\t1\t1\t3h51m"
+      },
+      {
+        "step_number": 5,
+        "description": "Check the API response of the '/api/transactions' endpoint of finsim-web-v1",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "{\"count\":10,\"next\":null,\"previous\":null,\"results\":[{\"id\":1,\"amount\":100.0,\"description\":\"Transaction 1\",\"date\":\"2022-01-01T00:00:00Z\"},...]}"
+      },
+      {
+        "step_number": 6,
+        "description": "Check the API response of the '/api/transactions' endpoint of finsim-web-v2-7",
+        "cli_command": "curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "{\"count\":10,\"next\":null,\"previous\":null,\"results\":[{\"id\":1,\"amount\":100.0,\"description\":\"Transaction 1\",\"date\":\"2022-01-01T00:00:00Z\"},...]}"
+      }
+    ],
+    "expected_result": "Integration between finsim-web-v1, finsim-web-v2-7, finsim-django-v1 and finsim-django-v2-7 components is valid and functional",
+    "oracle": "Verify if the API response of components is as expected and resources and limits are configured correctly",
+    "cli_commands": [
+      "kubectl get deployment finsim-web-v1 -n default",
+      "kubectl get deployment finsim-web-v2-7 -n default",
+      "kubectl get deployment finsim-django-v1 -n default",
+      "kubectl get deployment finsim-django-v2-7 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "curl -X GET http://localhost:8081/api/transactions -H 'Content-Type: application/json'"
+    ]
+  }
+]

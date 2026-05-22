@@ -1,0 +1,32 @@
+[
+  {
+    "id": "test-001",
+    "goal": "Validate user list endpoint",
+    "steps": [
+      "GET /users",
+      "Verify status code 200",
+      "Verify response format"
+    ],
+    "oracle": "Response status is 200 and contains user list"
+  },
+  {
+    "id": "test-002",
+    "goal": "Validate user search functionality",
+    "steps": [
+      "GET /users/search?q=test",
+      "Verify status code 200",
+      "Verify filtered results"
+    ],
+    "oracle": "Response contains matching users"
+  },
+  {
+    "id": "test-003",
+    "goal": "Validate deployment scaling",
+    "steps": [
+      "Scale deployment to 3 replicas",
+      "Verify all pods running",
+      "Verify service routing"
+    ],
+    "oracle": "All 3 replicas are healthy and serving traffic"
+  }
+]

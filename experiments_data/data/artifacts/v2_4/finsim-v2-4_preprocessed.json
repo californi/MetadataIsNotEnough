@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_4/finsim-v2-4.yaml",
+    "version": "v2-4",
+    "description": "Fixed Token Storage in localStorage (Rank 4)",
+    "base_version": "v1",
+    "fixes_applied": ["Token Storage in localStorage"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {"rank": 2, "status": "present"},
+    {"rank": 3, "status": "present"},
+    {
+      "rank": 4,
+      "name": "Token Storage in localStorage",
+      "severity": "High",
+      "status": "fixed",
+      "fix": "Changed to HttpOnly cookies for token storage"
+    },
+    {"rank": 5, "status": "present"},
+    {"rank": 6, "status": "present"},
+    {"rank": 7, "status": "present"},
+    {"rank": 8, "status": "present"},
+    {"rank": 9, "status": "present"},
+    {"rank": 10, "status": "present"}
+  ],
+  "security_flags": {
+    "has_unsafe_token_storage": false,
+    "uses_httponly_cookies": true
+  }
+}

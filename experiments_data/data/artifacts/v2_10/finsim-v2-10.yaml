@@ -1,0 +1,125 @@
+# Finsim Version 2.10 - Fixed Unvalidated Token Injection
+# Evolved from v1 - ONLY fixes Rank 10: Unvalidated Token Injection
+# All other vulnerabilities remain present
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finsim-config-v2-10
+  namespace: default
+data:
+  # VULNERABILITY STILL PRESENT: Hardcoded Flask Secret Keys
+  FLASK_SECRET_KEY: "dev-secret-key-change-in-production"
+  JWT_SECRET_KEY: "jwt-secret-123"
+  
+  # VULNERABILITY STILL PRESENT: Debug Mode Enabled
+  DEBUG: "True"
+  
+  # VULNERABILITY STILL PRESENT: Wildcard ALLOWED_HOSTS
+  ALLOWED_HOSTS: "*"
+  
+  # VULNERABILITY STILL PRESENT: Global CORS
+  CORS_ENABLED: "True"
+  CORS_ORIGINS: "*"
+  
+  # VULNERABILITY STILL PRESENT: Outdated Django Version
+  DJANGO_VERSION: "1.9.1"
+  
+  # FIX: Token validation enabled
+  VALIDATE_TOKENS: "True"
+  TOKEN_VALIDATION_ENABLED: "True"
+  TOKEN_SIGNATURE_VERIFY: "True"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-transaction-v2-10
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-transaction
+      version: v2-10
+  template:
+    metadata:
+      labels:
+        app: finsim-transaction
+        version: v2-10
+    spec:
+      containers:
+      - name: transaction-service
+        image: finsim-transaction:1.0
+        ports:
+        - containerPort: 5000
+        env:
+        - name: FLASK_SECRET_KEY
+          value: "dev-secret-key-change-in-production"
+        - name: JWT_SECRET_KEY
+          value: "jwt-secret-123"
+        - name: DEBUG
+          value: "True"
+        - name: CORS_ENABLED
+          value: "True"
+        - name: CORS_ORIGINS
+          value: "*"
+        - name: VALIDATE_TOKENS
+          value: "True"
+        - name: TOKEN_VALIDATION_ENABLED
+          value: "True"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-web-v2-10
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-web
+      version: v2-10
+  template:
+    metadata:
+      labels:
+        app: finsim-web
+        version: v2-10
+    spec:
+      containers:
+      - name: web-frontend
+        image: finsim-web:2.10
+        ports:
+        - containerPort: 80
+        env:
+        - name: TOKEN_VALIDATION_ENABLED
+          value: "True"
+        - name: TOKEN_SIGNATURE_VERIFY
+          value: "True"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-django-v2-10
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-django
+      version: v2-10
+  template:
+    metadata:
+      labels:
+        app: finsim-django
+        version: v2-10
+    spec:
+      containers:
+      - name: django-backend
+        image: finsim-django:1.9.1
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DEBUG
+          value: "True"
+        - name: ALLOWED_HOSTS
+          value: "*"

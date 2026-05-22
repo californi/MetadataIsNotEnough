@@ -1,0 +1,166 @@
+[
+  {
+    "test_id": "TST-SEC-20251105-230133-001",
+    "name": "Outdated Django Framework vulnerability verification test in finsim-web-v1",
+    "goal": "Verify if the outdated Django framework vulnerability was fixed in the finsim-web-v1 application",
+    "preconditions": [
+      "Kubernetes cluster is running and accessible",
+      "finsim system namespaces and resources are running and accessible",
+      "Current version of finsim-web-v1 is vulnerable and the new version is fixed"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the details of the current finsim-web-v1 deployment",
+        "cli_command": "kubectl get deployment finsim-web-v1 -n default",
+        "expected_output": "finsim-web-v1 Deployment has (1) ready pods with revision finsim-web-v1-[0-9]+ and creation timestamp"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the name of the first pod of the current finsim-web-v1 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-web-v1-[0-9]+"
+      },
+      {
+        "step_number": 3,
+        "description": "Check the Django version in the current finsim-web-v1 pod",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- django-admin --version",
+        "expected_output": "Django (vulnerable version)"
+      },
+      {
+        "step_number": 4,
+        "description": "Update the finsim-web-v1 deployment to the fixed version (finsim-web-v2-9)",
+        "cli_command": "kubectl apply -f finsim-web-v2-9.yaml",
+        "expected_output": "deployment.apps/finsim-web-v2-9 created"
+      },
+      {
+        "step_number": 5,
+        "description": "Check the details of the new finsim-web-v2-9 deployment",
+        "cli_command": "kubectl get deployment finsim-web-v2-9 -n default",
+        "expected_output": "finsim-web-v2-9 Deployment has (1) ready pods with revision finsim-web-v2-9-[0-9]+ and creation timestamp"
+      },
+      {
+        "step_number": 6,
+        "description": "Get the name of the first pod of the new finsim-web-v2-9 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-web-v2-9 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-web-v2-9-[0-9]+"
+      },
+      {
+        "step_number": 7,
+        "description": "Check the Django version in the new finsim-web-v2-9 pod",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-9 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- django-admin --version",
+        "expected_output": "Django (fixed version)"
+      }
+    ],
+    "expected_result": "The Django framework vulnerability was fixed in the finsim-web-v2-9 deployment",
+    "oracle": "Check the Django version in the pods of the current and fixed deployments",
+    "cli_commands": [
+      "kubectl get deployment finsim-web-v1 -n default",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- django-admin --version",
+      "kubectl apply -f finsim-web-v2-9.yaml",
+      "kubectl get deployment finsim-web-v2-9 -n default",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v2-9 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- django-admin --version"
+    ]
+  },
+  {
+    "test_id": "int-finsim-transaction-v2-9-web-v2-9",
+    "name": "Validates integration between finsim-transaction-v2-9 and finsim-web-v2-9",
+    "goal": "Tests communication and functionality between finsim-transaction-v2-9 and finsim-web-v2-9 components",
+    "preconditions": [
+      "finsim-transaction-v2-9 and finsim-web-v2-9 deployments are running in the same namespace",
+      "finsim-transaction-v2-9 and finsim-web-v2-9 services are running in the same namespace"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify if the finsim-transaction-v2-9 deployment is running",
+        "cli_command": "kubectl get deployment finsim-transaction-v2-9 -n default",
+        "expected_output": "finsim-transaction-v2-9\t1\t1\t1\t1h"
+      },
+      {
+        "step_number": 2,
+        "description": "Verify if the finsim-web-v2-9 deployment is running",
+        "cli_command": "kubectl get deployment finsim-web-v2-9 -n default",
+        "expected_output": "finsim-web-v2-9\t1\t1\t1\t1h"
+      },
+      {
+        "step_number": 3,
+        "description": "Verify if the finsim-transaction-v2-9 pod is running",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-9 -n default",
+        "expected_output": "finsim-transaction-v2-9-<some-hash>   1/1     Running   0          1h"
+      },
+      {
+        "step_number": 4,
+        "description": "Verify if the finsim-web-v2-9 pod is running",
+        "cli_command": "kubectl get pods -l app=finsim-web-v2-9 -n default",
+        "expected_output": "finsim-web-v2-9-<some-hash>   1/1     Running   0          1h"
+      },
+      {
+        "step_number": 5,
+        "description": "Open a connection to the finsim-transaction-v2-9 service",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v2-9 8080:8080 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080"
+      },
+      {
+        "step_number": 6,
+        "description": "Make a GET request to the /api/transactions endpoint of finsim-transaction-v2-9",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "{\"transactions\":[]}"
+      }
+    ],
+    "expected_result": "Test passes if both deployments are running, pods are running, connection to service is established and GET request is successful",
+    "oracle": "Verify if command outputs match expectations",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v2-9 -n default",
+      "kubectl get deployment finsim-web-v2-9 -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-9 -n default",
+      "kubectl get pods -l app=finsim-web-v2-9 -n default",
+      "kubectl port-forward service/finsim-transaction-v2-9 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'"
+    ]
+  },
+  {
+    "test_id": "regression-login-validation-finsim-django-v2-9",
+    "name": "Login validation after Django Framework update to finsim-django-v2-9",
+    "goal": "Verify if login functionality is still working after Django Framework update to finsim-django-v2-9",
+    "preconditions": [
+      "Environment must be dev or test with default namespace",
+      "finsim-django-v2-9 deployment must be running",
+      "finsim-django-v2-9 service must be running"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify if the finsim-django-v2-9 deployment is running",
+        "cli_command": "kubectl get deployment finsim-django-v2-9 -n default",
+        "expected_output": "finsim-django-v2-9\t1\t1\t100%\t1\t5m27s"
+      },
+      {
+        "step_number": 2,
+        "description": "Verify if the finsim-django-v2-9 deployment pod is running",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-9 -n default",
+        "expected_output": "finsim-django-v2-9-<pod-name>\t1/1\tRunning\t0\t10m"
+      },
+      {
+        "step_number": 3,
+        "description": "Get the name of the running pod",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-9 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-django-v2-9-<pod-name>"
+      },
+      {
+        "step_number": 4,
+        "description": "Access the login endpoint of the finsim-django-v2-9 service",
+        "cli_command": "kubectl port-forward service/finsim-django-v2-9 8080:80 -n default && curl -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"<username>\", \"password\": \"<password>\"}'",
+        "expected_output": "{\"token\": \"<token>\"}"
+      }
+    ],
+    "expected_result": "Login should be successful and return a valid authentication token",
+    "oracle": "Verify if the returned token is valid and can be used to access other protected endpoints",
+    "cli_commands": [
+      "kubectl get deployment finsim-django-v2-9 -n default",
+      "kubectl get pods -l app=finsim-django-v2-9 -n default",
+      "kubectl get pods -l app=finsim-django-v2-9 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl port-forward service/finsim-django-v2-9 8080:80 -n default && curl -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"<username>\", \"password\": \"<password>\"}'"
+    ]
+  }
+]

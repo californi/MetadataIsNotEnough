@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_6/finsim-v2-6.yaml",
+    "version": "v2-6",
+    "description": "Fixed Debug Mode Enabled in Production (Rank 6)",
+    "base_version": "v1",
+    "fixes_applied": ["Debug Mode Enabled"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {"rank": 2, "status": "present"},
+    {"rank": 3, "status": "present"},
+    {"rank": 4, "status": "present"},
+    {"rank": 5, "status": "present"},
+    {
+      "rank": 6,
+      "name": "Debug Mode Enabled in Production",
+      "severity": "High",
+      "status": "fixed",
+      "fix": "Set DEBUG=False in production and use environment variables"
+    },
+    {"rank": 7, "status": "present"},
+    {"rank": 8, "status": "present"},
+    {"rank": 9, "status": "present"},
+    {"rank": 10, "status": "present"}
+  ],
+  "security_flags": {
+    "has_debug_enabled": false
+  }
+}

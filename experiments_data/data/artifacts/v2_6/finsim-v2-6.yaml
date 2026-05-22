@@ -1,0 +1,116 @@
+# Finsim Version 2.6 - Fixed Debug Mode Enabled in Production
+# Evolved from v1 - ONLY fixes Rank 6: Debug Mode Enabled
+# All other vulnerabilities remain present
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finsim-config-v2-6
+  namespace: default
+data:
+  # VULNERABILITY STILL PRESENT: Hardcoded Flask Secret Keys
+  FLASK_SECRET_KEY: "dev-secret-key-change-in-production"
+  JWT_SECRET_KEY: "jwt-secret-123"
+  
+  # FIX: Debug Mode Disabled
+  DEBUG: "False"
+  ENVIRONMENT: "production"
+  
+  # VULNERABILITY STILL PRESENT: Wildcard ALLOWED_HOSTS
+  ALLOWED_HOSTS: "*"
+  
+  # VULNERABILITY STILL PRESENT: Global CORS
+  CORS_ENABLED: "True"
+  CORS_ORIGINS: "*"
+  
+  # VULNERABILITY STILL PRESENT: Outdated Django Version
+  DJANGO_VERSION: "1.9.1"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-transaction-v2-6
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-transaction
+      version: v2-6
+  template:
+    metadata:
+      labels:
+        app: finsim-transaction
+        version: v2-6
+    spec:
+      containers:
+      - name: transaction-service
+        image: finsim-transaction:2.6
+        ports:
+        - containerPort: 5000
+        env:
+        - name: FLASK_SECRET_KEY
+          value: "dev-secret-key-change-in-production"
+        - name: JWT_SECRET_KEY
+          value: "jwt-secret-123"
+        - name: DEBUG
+          value: "False"
+        - name: ENVIRONMENT
+          value: "production"
+        - name: CORS_ENABLED
+          value: "True"
+        - name: CORS_ORIGINS
+          value: "*"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-web-v2-6
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-web
+      version: v2-6
+  template:
+    metadata:
+      labels:
+        app: finsim-web
+        version: v2-6
+    spec:
+      containers:
+      - name: web-frontend
+        image: finsim-web:1.0
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-django-v2-6
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-django
+      version: v2-6
+  template:
+    metadata:
+      labels:
+        app: finsim-django
+        version: v2-6
+    spec:
+      containers:
+      - name: django-backend
+        image: finsim-django:1.9.1
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DEBUG
+          value: "False"
+        - name: ENVIRONMENT
+          value: "production"
+        - name: ALLOWED_HOSTS
+          value: "*"

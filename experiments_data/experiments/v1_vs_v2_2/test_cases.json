@@ -1,0 +1,265 @@
+[
+  {
+    "test_id": "TST-SEC-20251105-184202-001",
+    "name": "Hardcoded JWT Secret Key test in finsim-web-v1",
+    "goal": "Verify if the Hardcoded JWT Secret Key was fixed in finsim-web-v1.",
+    "preconditions": [
+      "Kubernetes cluster is running.",
+      "Deployments are running and ready for use.",
+      "There should be no hardcoded JWT Secret Key in the finsim-web-v1 source code."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name of the finsim-web-v1 deployment.",
+        "cli_command": "kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "^finsim-web-v1-[a-z0-9]{5}$"
+      },
+      {
+        "step_number": 2,
+        "description": "Access the container of the finsim-web-v1 deployment pod.",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- sh",
+        "expected_output": "If you don't see a command prompt, try pressing enter."
+      },
+      {
+        "step_number": 3,
+        "description": "Display the content of the SECRET_KEY environment variable in the pod container.",
+        "cli_command": "echo $SECRET_KEY",
+        "expected_output": "^$"
+      },
+      {
+        "step_number": 4,
+        "description": "Exit the container of the finsim-web-v1 deployment pod.",
+        "cli_command": "exit",
+        "expected_output": ""
+      }
+    ],
+    "expected_result": "There should be no hardcoded JWT Secret Key in the finsim-web-v1 source code.",
+    "oracle": "The result of step 3 should not contain any value other than empty.",
+    "cli_commands": [
+      "kubectl get deployment finsim-web-v1 -n default",
+      "kubectl get pods -l app=finsim-web-v1 -n default",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- sh",
+      "echo $SECRET_KEY",
+      "exit"
+    ]
+  },
+  {
+    "test_id": "TST-001-LGN-RGS-V2_2",
+    "name": "Validate login using finsim-web-v1",
+    "goal": "Verify if it is possible to successfully perform login in the FinSim application using the finsim-web-v1 version",
+    "preconditions": [
+      "Kubernetes cluster must be running.",
+      "All system components and resources must be available.",
+      "The finsim-web-v1 deployment must be running successfully in the default namespace."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the pod name of the finsim-web-v1 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-web-v1-[a-z0-9]+."
+      },
+      {
+        "step_number": 2,
+        "description": "Execute curl on the login endpoint of the finsim-web-v1 deployment pod",
+        "cli_command": "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST http://localhost:80/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'",
+        "expected_output": "{\"token\": \"[a-zA-Z0-9-_]+\"}"
+      }
+    ],
+    "expected_result": "Login should be performed successfully and a JWT token should be returned.",
+    "oracle": "Verify if the JWT token is valid and contains user information.",
+    "cli_commands": [
+      "kubectl get deployment finsim-web-v1 -n default",
+      "kubectl get pods -l app=finsim-web-v1 -n default",
+      "kubectl exec -it $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default -- curl -X POST http://localhost:80/api/auth/login -H 'Content-Type: application/json' -d '{\"username\": \"testuser\", \"password\": \"testpassword\"}'"
+    ]
+  },
+  {
+    "test_id": "INT-001-v2.2",
+    "name": "Payment Integration test version 2.2",
+    "goal": "Validate the integration between finsim-web-v1, finsim-transaction-v1 and finsim-django-v1 for the payment functionality",
+    "preconditions": [
+      "All containers must be running",
+      "All services and endpoints must be available",
+      "finsim-transaction-v1 must be in the current version"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify if the finsim-transaction-v1 deployment is running",
+        "cli_command": "kubectl get deployment finsim-transaction-v1 -n default",
+        "expected_output": "finsim-transaction-v1\t1\t1\t24h"
+      },
+      {
+        "step_number": 2,
+        "description": "Verify if the finsim-transaction-v1-<hash> pod is running",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default",
+        "expected_output": "finsim-transaction-v1-<hash>\tRunning"
+      },
+      {
+        "step_number": 3,
+        "description": "Open communication with the finsim-transaction-v1 service on port 8080",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080"
+      },
+      {
+        "step_number": 4,
+        "description": "Verify if it is possible to make a GET request to /api/transactions",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "{\"count\":0,\"next\":null,\"previous\":null,\"results\":[]}"
+      },
+      {
+        "step_number": 5,
+        "description": "Verify if the Django backend is running",
+        "cli_command": "kubectl get deployment finsim-django-v1 -n default",
+        "expected_output": "finsim-django-v1\t1\t1\t24h"
+      },
+      {
+        "step_number": 6,
+        "description": "Verify if the finsim-django-v1-<hash> pod is running",
+        "cli_command": "kubectl get pods -l app=finsim-django-v1 -n default",
+        "expected_output": "finsim-django-v1-<hash>\tRunning"
+      },
+      {
+        "step_number": 7,
+        "description": "Verify if it is possible to make a GET request to /api/payments",
+        "cli_command": "curl -X GET http://localhost:8000/api/payments -H 'Content-Type: application/json'",
+        "expected_output": "{\"count\":0,\"next\":null,\"previous\":null,\"results\":[]}"
+      },
+      {
+        "step_number": 8,
+        "description": "Verify if the web frontend is running",
+        "cli_command": "kubectl get deployment finsim-web-v1 -n default",
+        "expected_output": "finsim-web-v1\t1\t1\t24h"
+      },
+      {
+        "step_number": 9,
+        "description": "Verify if the finsim-web-v1-<hash> pod is running",
+        "cli_command": "kubectl get pods -l app=finsim-web-v1 -n default",
+        "expected_output": "finsim-web-v1-<hash>\tRunning"
+      },
+      {
+        "step_number": 10,
+        "description": "Verify if it is possible to access the payments page",
+        "cli_command": "curl -X GET http://localhost:80 -H 'Content-Type: text/html'",
+        "expected_output": "<!DOCTYPE html>"
+      }
+    ],
+    "expected_result": "All steps were executed successfully and the integration between finsim-web-v1, finsim-transaction-v1 and finsim-django-v1 for the payment functionality was validated",
+    "oracle": "Check the logs of pods and services to confirm step execution and request integrity",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v1 -n default",
+      "kubectl get pods -l app=finsim-transaction-v1 -n default",
+      "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "kubectl get deployment finsim-django-v1 -n default",
+      "kubectl get pods -l app=finsim-django-v1 -n default",
+      "curl -X GET http://localhost:8000/api/payments -H 'Content-Type: application/json'",
+      "kubectl get deployment finsim-web-v1 -n default",
+      "kubectl get pods -l app=finsim-web-v1 -n default",
+      "curl -X GET http://localhost:80 -H 'Content-Type: text/html'"
+    ]
+  },
+  {
+    "test_id": "JWT_KEYS_GEN_V2_2",
+    "name": "JWT key generation and storage test in finsim-web-v1, finsim-transaction-v2-2 and finsim-django-v2-2",
+    "goal": "Verify if JWT keys are generated and stored correctly in the finsim-web-v1, finsim-transaction-v2-2 and finsim-django-v2-2 components",
+    "preconditions": [
+      "All components and services are running",
+      "Namespace is 'default' or the specific namespace mentioned",
+      "Containers are running with the correct versions"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get a list of replicas of the finsim-web-v1 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-web-v1 -n default",
+        "expected_output": "A list of replicas of the finsim-web-v1 deployment with status 'Running'"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the log of the finsim-web-v1 pod container",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+        "expected_output": "Log messages indicating that the JWT key was generated and stored correctly"
+      },
+      {
+        "step_number": 3,
+        "description": "Get a list of replicas of the finsim-transaction-v2-2 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-2 -n default",
+        "expected_output": "A list of replicas of the finsim-transaction-v2-2 deployment with status 'Running'"
+      },
+      {
+        "step_number": 4,
+        "description": "Get the log of the finsim-transaction-v2-2 pod container",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-2 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+        "expected_output": "Log messages indicating that the JWT key was generated and stored correctly"
+      },
+      {
+        "step_number": 5,
+        "description": "Get a list of replicas of the finsim-django-v2-2 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-2 -n default",
+        "expected_output": "A list of replicas of the finsim-django-v2-2 deployment with status 'Running'"
+      },
+      {
+        "step_number": 6,
+        "description": "Get the log of the finsim-django-v2-2 pod container",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-django-v2-2 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+        "expected_output": "Log messages indicating that the JWT key was generated and stored correctly"
+      }
+    ],
+    "expected_result": "JWT keys are generated and stored correctly in all components",
+    "oracle": "Check log messages to confirm JWT key generation and storage",
+    "cli_commands": [
+      "kubectl get pods -l app=finsim-web-v1 -n default",
+      "kubectl logs $(kubectl get pods -l app=finsim-web-v1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+      "kubectl get pods -l app=finsim-transaction-v2-2 -n default",
+      "kubectl logs $(kubectl get pods -l app=finsim-transaction-v2-2 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+      "kubectl get pods -l app=finsim-django-v2-2 -n default",
+      "kubectl logs $(kubectl get pods -l app=finsim-django-v2-2 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100"
+    ]
+  },
+  {
+    "test_id": "T001",
+    "name": "Transaction listing test in finsim-transaction-v2-2",
+    "goal": "Validate the transaction listing functionality in the new finsim-transaction-v2-2 deployment",
+    "preconditions": [
+      "The finsim-transaction-v2-2 deployment must be running",
+      "The finsim-transaction-v2-2 service must be running"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify if the finsim-transaction-v2-2 deployment is running",
+        "cli_command": "kubectl get deployment finsim-transaction-v2-2 -n default",
+        "expected_output": "finsim-transaction-v2-2\t1\t1\t2d23h"
+      },
+      {
+        "step_number": 2,
+        "description": "Verify if the finsim-transaction-v2-2 service is running",
+        "cli_command": "kubectl get services -n default",
+        "expected_output": "finsim-transaction-v2-2\tLoadBalancer\t10.106.153.245\t<pending>\t80:\t31036/TCP\t2d23h"
+      },
+      {
+        "step_number": 3,
+        "description": "Get the name of the first pod of the finsim-transaction-v2-2 deployment",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v2-2 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-transaction-v2-2-xxxxx"
+      },
+      {
+        "step_number": 4,
+        "description": "Access the finsim-transaction-v2-2 transactions API",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "[{\"id\":1,\"description\":\"Transaction 1\",\"amount\":100.50,\"currency\":\"USD\",\"status\":\"COMPLETED\"}]"
+      }
+    ],
+    "expected_result": "The finsim-transaction-v2-2 transaction listing should return a list containing existing transactions",
+    "oracle": "Verify if the number and details of returned transactions are consistent with expected data",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v2-2 -n default",
+      "kubectl get services -n default",
+      "kubectl get pods -l app=finsim-transaction-v2-2 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'"
+    ]
+  }
+]

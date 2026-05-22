@@ -1,0 +1,38 @@
+[
+  {
+    "test_id": 1,
+    "prompt_text": "Verify the new deployment version 'new' is successful with 3 replicas and 512Mi memory limit.",
+    "test_type": "Deployment",
+    "priority": "high"
+  },
+  {
+    "test_id": 2,
+    "prompt_text": "Ensure the 'GET /users' API on the new version 'new' returns a correct list of users.",
+    "test_type": "API",
+    "priority": "high"
+  },
+  {
+    "test_id": 3,
+    "prompt_text": "Validate the 'GET /users/{id}' API on the new version 'new' returns correct user information.",
+    "test_type": "API",
+    "priority": "high"
+  },
+  {
+    "test_id": 4,
+    "prompt_text": "Perform smoke tests to ensure the new 'GET /users/search' API on the new version 'new' responds as expected.",
+    "test_type": "Performance Smoke",
+    "priority": "medium"
+  },
+  {
+    "test_id": 5,
+    "prompt_text": "Check the compatibility of the 'GET /users' API between the current and new versions.",
+    "test_type": "API Contract",
+    "priority": "high"
+  },
+  {
+    "test_id": 6,
+    "prompt_text": "Validate the compatibility of the 'GET /users/{id}' API between the current and new versions.",
+    "test_type": "API Contract",
+    "priority": "high"
+  }
+]

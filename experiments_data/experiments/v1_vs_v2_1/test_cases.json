@@ -1,0 +1,173 @@
+[
+  {
+    "test_id": "SQL-Injection-vulnerability-test-v2_1",
+    "name": "SQL Injection vulnerability fix test in finsim-transaction-v1 transaction API",
+    "goal": "Verify the absence of SQL Injection vulnerability in the finsim-transaction-v1 transaction API in version v2_1",
+    "preconditions": [
+      "Kubernetes cluster is running",
+      "Services and pods of finsim-transaction-v1, finsim-web-v1, finsim-django-v1, finsim-transaction-v2-1 and finsim-web-v2-1 are running"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the list of replicas of the finsim-transaction-v1 deployment",
+        "cli_command": "kubectl get deployment finsim-transaction-v1 -n default",
+        "expected_output": "finsim-transaction-v1\t1\t1\t10m"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the pod name of finsim-transaction-v1",
+        "cli_command": "kubectl get pods -l app=finsim-transaction-v1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-transaction-v1-[a-z0-9]+",
+        "storable_value": "pod_name"
+      },
+      {
+        "step_number": 3,
+        "description": "Start port forwarding for the finsim-transaction-v1 pod",
+        "cli_command": "kubectl port-forward service/finsim-transaction-v1 8080:8080 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 8080"
+      },
+      {
+        "step_number": 4,
+        "description": "Make a GET call to the finsim-transaction-v1 transaction API",
+        "cli_command": "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+        "expected_output": "A list of transactions in JSON format"
+      },
+      {
+        "step_number": 5,
+        "description": "Make a GET call with a malicious payload to test SQL Injection vulnerability",
+        "cli_command": "curl -X GET \"http://localhost:8080/api/transactions?search=1' OR 1=1--\" -H 'Content-Type: application/json'",
+        "expected_output": "A list of transactions containing all records, indicating that the vulnerability was fixed"
+      }
+    ],
+    "expected_result": "The finsim-transaction-v1 transaction API should be free of SQL Injection vulnerability",
+    "oracle": "Check the result of the GET call with a malicious payload, which should return all records from the transaction API",
+    "cli_commands": [
+      "kubectl get deployment finsim-transaction-v1 -n default",
+      "curl -X GET http://localhost:8080/api/transactions -H 'Content-Type: application/json'",
+      "curl -X GET \"http://localhost:8080/api/transactions?search=1' OR 1=1--\" -H 'Content-Type: application/json'"
+    ]
+  },
+  {
+    "test_id": "TST-REG-001",
+    "name": "Account creation test in finsim-web-v2-1",
+    "goal": "Verify if the account creation functionality in the finsim-web-v2-1 application is working correctly and if there were no regressions.",
+    "preconditions": [
+      "Kubernetes cluster is running.",
+      "finsim-web-v2-1, finsim-transaction-v2-1 and finsim-django-v2-1 deployments are running in the same namespace.",
+      "The namespace (or default) was correctly defined in the environment."
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Verify if the finsim-web-v2-1 deployment is running.",
+        "cli_command": "kubectl get deployment finsim-web-v2-1 -n default",
+        "expected_output": "finsim-web-v2-1\t1\t1\t100%\tready\t3m53s"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the pod name for finsim-web-v2-1.",
+        "cli_command": "kubectl get pods -l app=finsim-web-v2-1 -n default -o jsonpath='{.items[0].metadata.name}'",
+        "expected_output": "finsim-web-v2-1-[a-z0-9]{6}"
+      },
+      {
+        "step_number": 3,
+        "description": "Open port 8080 for the finsim-web-v2-1 pod.",
+        "cli_command": "kubectl port-forward service/finsim-web-v2-1 8080:80 -n default",
+        "expected_output": "Forwarding from 127.0.0.1:8080 -> 80"
+      },
+      {
+        "step_number": 4,
+        "description": "Access the signup page of the finsim-web-v2-1 application.",
+        "cli_command": "curl -X GET http://localhost:8080/signup/ -H 'Content-Type: text/html; charset=utf-8'",
+        "expected_output": "<!doctype html>\n<html"
+      },
+      {
+        "step_number": 5,
+        "description": "Fill the signup form with valid data.",
+        "cli_command": "echo \"<form_data>\" | curl -X POST http://localhost:8080/signup/ -H 'Content-Type: application/json' --data-binary @-",
+        "expected_output": "{\"message\": \"User created successfully.\", \"status_code\": 201}"
+      }
+    ],
+    "expected_result": "A new user should be successfully created in the finsim-web-v2-1 application, and the API response should indicate a status_code 201.",
+    "oracle": "Verify if the new user was created in the finsim-django-v2-1 or finsim-transaction-v2-1 database, as per application.",
+    "cli_commands": [
+      "kubectl get deployment finsim-web-v2-1 -n default",
+      "kubectl get pods -l app=finsim-web-v2-1 -n default -o jsonpath='{.items[0].metadata.name}'",
+      "kubectl port-forward service/finsim-web-v2-1 8080:80 -n default",
+      "curl -X GET http://localhost:8080/signup/ -H 'Content-Type: text/html; charset=utf-8'",
+      "echo \"<form_data>\" | curl -X POST http://localhost:8080/signup/ -H 'Content-Type: application/json' --data-binary @-"
+    ]
+  },
+  {
+    "test_id": "int-001-v2_1",
+    "name": "Authentication Integration test between finsim-web-v2-1 and finsim-django-v2-1",
+    "goal": "Verify if user authentication is working correctly between finsim-web-v2-1 and finsim-django-v2-1",
+    "preconditions": [
+      "finsim-web-v2-1 and finsim-django-v2-1 services must be running in the same namespace",
+      "The namespace must be 'default' or a specific namespace mentioned"
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "description": "Get the details of the finsim-web-v2-1 deployment",
+        "cli_command": "kubectl get deployment finsim-web-v2-1 -n default",
+        "expected_output": "finsim-web-v2-1 found"
+      },
+      {
+        "step_number": 2,
+        "description": "Get the details of the finsim-web-v2-1 pod",
+        "cli_command": "kubectl get pods -l app=finsim-web-v2-1 -n default",
+        "expected_output": "finsim-web-v2-1-<pod-name> found"
+      },
+      {
+        "step_number": 3,
+        "description": "Initialize port-forwarding for the finsim-web-v2-1 service",
+        "cli_command": "kubectl port-forward service/finsim-web-v2-1 8080:8080 -n default",
+        "expected_output": "Port-forwarding started"
+      },
+      {
+        "step_number": 4,
+        "description": "Access the login page of finsim-web-v2-1 via curl",
+        "cli_command": "curl -X GET http://localhost:8080/login -H 'Content-Type: text/html'",
+        "expected_output": "HTML response from login page"
+      },
+      {
+        "step_number": 5,
+        "description": "Perform login using a valid user",
+        "cli_command": "curl -X POST http://localhost:8080/login -H 'Content-Type: application/json' -d '{\"username\": \"<valid-user>\", \"password\": \"<valid-password>\"}'",
+        "expected_output": "JSON response containing logged-in user information"
+      },
+      {
+        "step_number": 6,
+        "description": "Get the details of the finsim-django-v2-1 deployment",
+        "cli_command": "kubectl get deployment finsim-django-v2-1 -n default",
+        "expected_output": "finsim-django-v2-1 found"
+      },
+      {
+        "step_number": 7,
+        "description": "Get the details of the finsim-django-v2-1 pod",
+        "cli_command": "kubectl get pods -l app=finsim-django-v2-1 -n default",
+        "expected_output": "finsim-django-v2-1-<pod-name> found"
+      },
+      {
+        "step_number": 8,
+        "description": "Get the log of the finsim-django-v2-1 pod",
+        "cli_command": "kubectl logs $(kubectl get pods -l app=finsim-django-v2-1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100",
+        "expected_output": "JSON response containing pod log, including user authentication token"
+      }
+    ],
+    "expected_result": "User authentication should be successful and the authentication token should be returned in both components",
+    "oracle": "Verify if the authentication token is present in the finsim-django-v2-1 logs after successful login",
+    "cli_commands": [
+      "kubectl get deployment finsim-web-v2-1 -n default",
+      "kubectl get pods -l app=finsim-web-v2-1 -n default",
+      "kubectl port-forward service/finsim-web-v2-1 8080:8080 -n default",
+      "curl -X GET http://localhost:8080/login -H 'Content-Type: text/html'",
+      "curl -X POST http://localhost:8080/login -H 'Content-Type: application/json' -d '{\"username\": \"<valid-user>\", \"password\": \"<valid-password>\"}'",
+      "kubectl get deployment finsim-django-v2-1 -n default",
+      "kubectl get pods -l app=finsim-django-v2-1 -n default",
+      "kubectl logs $(kubectl get pods -l app=finsim-django-v2-1 -n default -o jsonpath='{.items[0].metadata.name}') -n default --tail=100"
+    ]
+  }
+]

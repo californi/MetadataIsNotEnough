@@ -1,0 +1,143 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v1/finsim-v1.yaml",
+    "resource_count": 4,
+    "version": "v1",
+    "description": "Initial version with all security vulnerabilities"
+  },
+  "vulnerabilities": [
+    {
+      "rank": 1,
+      "name": "SQL Injection in Transaction Processing",
+      "file": "finsim_1.0/transaction/Sqlserver.py",
+      "severity": "Critical",
+      "status": "present"
+    },
+    {
+      "rank": 2,
+      "name": "Hardcoded JWT Secret Keys",
+      "file": "finsim-trans/src/finsim_trans/__init__.py",
+      "severity": "Critical",
+      "status": "present"
+    },
+    {
+      "rank": 3,
+      "name": "Hardcoded Flask Secret Keys",
+      "file": "finsim-trans/src/finsim_trans/__init__.py",
+      "severity": "Critical",
+      "status": "present"
+    },
+    {
+      "rank": 4,
+      "name": "Token Storage in localStorage",
+      "file": "finsim-web/src/app/auth.guard.ts",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 5,
+      "name": "Token Logging to Console",
+      "file": "finsim-web/src/app/fin-sim.service.ts",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 6,
+      "name": "Debug Mode Enabled in Production",
+      "file": "finsim-trans/src/finsim_trans/__init__.py",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 7,
+      "name": "Wildcard ALLOWED_HOSTS",
+      "file": "finsim_1.0/web/www/bancodelaargentina/xyzbank/settings.py",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 8,
+      "name": "Global CORS Configuration",
+      "file": "finsim-trans/src/finsim_trans/__init__.py",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 9,
+      "name": "Outdated Django Framework",
+      "file": "finsim_1.0/web/www/bancodelaargentina/xyzbank/settings.py",
+      "severity": "High",
+      "status": "present"
+    },
+    {
+      "rank": 10,
+      "name": "Unvalidated Token Injection",
+      "file": "finsim-web/src/app/interceptors/auth-interceptor.ts",
+      "severity": "High",
+      "status": "present"
+    }
+  ],
+  "specs": {
+    "deployments": [
+      {
+        "name": "finsim-transaction-v1",
+        "replicas": 1,
+        "containers": [
+          {
+            "name": "transaction-service",
+            "image": "finsim-transaction:1.0",
+            "ports": [{"containerPort": 5000}]
+          }
+        ]
+      },
+      {
+        "name": "finsim-web-v1",
+        "replicas": 1,
+        "containers": [
+          {
+            "name": "web-frontend",
+            "image": "finsim-web:1.0",
+            "ports": [{"containerPort": 80}]
+          }
+        ]
+      },
+      {
+        "name": "finsim-django-v1",
+        "replicas": 1,
+        "containers": [
+          {
+            "name": "django-backend",
+            "image": "finsim-django:1.9.1",
+            "ports": [{"containerPort": 8000}]
+          }
+        ]
+      }
+    ],
+    "configmaps": [
+      {
+        "name": "finsim-config-v1",
+        "data": {
+          "FLASK_SECRET_KEY": "dev-secret-key-change-in-production",
+          "JWT_SECRET_KEY": "jwt-secret-123",
+          "DEBUG": "True",
+          "ALLOWED_HOSTS": "*",
+          "CORS_ENABLED": "True",
+          "CORS_ORIGINS": "*",
+          "DJANGO_VERSION": "1.9.1"
+        }
+      }
+    ]
+  },
+  "security_flags": {
+    "has_hardcoded_secrets": true,
+    "has_sql_injection_risk": true,
+    "has_debug_enabled": true,
+    "has_wildcard_hosts": true,
+    "has_global_cors": true,
+    "has_unsafe_token_storage": true,
+    "has_token_logging": true,
+    "has_unvalidated_tokens": true,
+    "has_outdated_django": true
+  }
+}

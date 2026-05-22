@@ -1,0 +1,122 @@
+# Finsim Version 2.4 - Fixed Token Storage in localStorage
+# Evolved from v1 - ONLY fixes Rank 4: Token Storage in localStorage
+# All other vulnerabilities remain present
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: finsim-config-v2-4
+  namespace: default
+data:
+  # VULNERABILITY STILL PRESENT: Hardcoded Flask Secret Keys
+  FLASK_SECRET_KEY: "dev-secret-key-change-in-production"
+  JWT_SECRET_KEY: "jwt-secret-123"
+  
+  # VULNERABILITY STILL PRESENT: Debug Mode Enabled
+  DEBUG: "True"
+  
+  # VULNERABILITY STILL PRESENT: Wildcard ALLOWED_HOSTS
+  ALLOWED_HOSTS: "*"
+  
+  # VULNERABILITY STILL PRESENT: Global CORS
+  CORS_ENABLED: "True"
+  CORS_ORIGINS: "*"
+  
+  # VULNERABILITY STILL PRESENT: Outdated Django Version
+  DJANGO_VERSION: "1.9.1"
+  
+  # FIX: Use HttpOnly cookies for token storage
+  USE_HTTPONLY_COOKIES: "True"
+  TOKEN_STORAGE_METHOD: "httponly-cookies"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-transaction-v2-4
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-transaction
+      version: v2-4
+  template:
+    metadata:
+      labels:
+        app: finsim-transaction
+        version: v2-4
+    spec:
+      containers:
+      - name: transaction-service
+        image: finsim-transaction:2.4
+        ports:
+        - containerPort: 5000
+        env:
+        - name: FLASK_SECRET_KEY
+          value: "dev-secret-key-change-in-production"
+        - name: JWT_SECRET_KEY
+          value: "jwt-secret-123"
+        - name: DEBUG
+          value: "True"
+        - name: CORS_ENABLED
+          value: "True"
+        - name: CORS_ORIGINS
+          value: "*"
+        - name: USE_HTTPONLY_COOKIES
+          value: "True"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-web-v2-4
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-web
+      version: v2-4
+  template:
+    metadata:
+      labels:
+        app: finsim-web
+        version: v2-4
+    spec:
+      containers:
+      - name: web-frontend
+        image: finsim-web:2.4
+        ports:
+        - containerPort: 80
+        env:
+        - name: USE_HTTPONLY_COOKIES
+          value: "True"
+        - name: TOKEN_STORAGE_METHOD
+          value: "httponly-cookies"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finsim-django-v2-4
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finsim-django
+      version: v2-4
+  template:
+    metadata:
+      labels:
+        app: finsim-django
+        version: v2-4
+    spec:
+      containers:
+      - name: django-backend
+        image: finsim-django:1.9.1
+        ports:
+        - containerPort: 8000
+        env:
+        - name: DEBUG
+          value: "True"
+        - name: ALLOWED_HOSTS
+          value: "*"

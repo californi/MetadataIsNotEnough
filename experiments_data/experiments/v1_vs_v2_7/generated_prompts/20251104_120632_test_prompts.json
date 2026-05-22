@@ -1,0 +1,32 @@
+[
+  {
+    "test_id": 1,
+    "prompt_text": "Verify that the 'finsim-config-v1' deployment functions correctly with the new version of 'finsim-transaction-v2-1'.",
+    "test_type": "Functional",
+    "priority": "medium"
+  },
+  {
+    "test_id": 2,
+    "prompt_text": "Check that the 'finsim-web-v2-1' deployment properly handles user requests via the REST interface for the new '/users/search' endpoint.",
+    "test_type": "Functional",
+    "priority": "medium"
+  },
+  {
+    "test_id": 3,
+    "prompt_text": "Confirm that the 'finsim-django-v2-1' deployment processes data correctly when utilizing the new version of 'finsim-transaction-v2-1'.",
+    "test_type": "Functional",
+    "priority": "medium"
+  },
+  {
+    "test_id": 4,
+    "prompt_text": "Ensure that the 'finsim-config-v2-1' deployment correctly interacts with the new '/users/{id}' REST endpoint.",
+    "test_type": "Functional",
+    "priority": "medium"
+  },
+  {
+    "test_id": 5,
+    "prompt_text": "Validate that all 5 detected changes do not introduce any performance regressions using a basic performance smoke test.",
+    "test_type": "Performance",
+    "priority": "medium"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "timestamp": "2025-01-XX",
+    "source_file": "artifacts/v2_9/finsim-v2-9.yaml",
+    "version": "v2-9",
+    "description": "Fixed Outdated Django Framework (Rank 9)",
+    "base_version": "v1",
+    "fixes_applied": ["Outdated Django Framework"]
+  },
+  "vulnerabilities": [
+    {"rank": 1, "status": "present"},
+    {"rank": 2, "status": "present"},
+    {"rank": 3, "status": "present"},
+    {"rank": 4, "status": "present"},
+    {"rank": 5, "status": "present"},
+    {"rank": 6, "status": "present"},
+    {"rank": 7, "status": "present"},
+    {"rank": 8, "status": "present"},
+    {
+      "rank": 9,
+      "name": "Outdated Django Framework",
+      "severity": "High",
+      "status": "fixed",
+      "fix": "Upgraded to Django 4.2.7 LTS supported version"
+    },
+    {"rank": 10, "status": "present"}
+  ],
+  "security_flags": {
+    "has_outdated_django": false,
+    "django_version": "4.2.7"
+  }
+}
