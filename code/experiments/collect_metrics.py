@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """
-Collect metrics from experiment runs.
+Auxiliary smoke-check metrics for local repository inspection.
+
+These values are not used as evidence in the paper and should not be
+interpreted as test coverage, fault-detection, execution-success, or
+validation-effectiveness measurements.
 """
 import json
 import os
@@ -11,7 +15,7 @@ from datetime import datetime
 
 
 def collect_coverage_proxy(metadata_path: Path) -> Dict[str, Any]:
-    """Calculate coverage proxy metrics"""
+    """Calculate a lightweight structural proxy for local inspection only."""
     with open(metadata_path, 'r') as f:
         metadata = json.load(f)
     
@@ -39,7 +43,7 @@ def calculate_cost(tokens_used: int, model: str = "mock") -> float:
 
 
 def calculate_relevance(tests: List[Dict[str, Any]], changes: Dict[str, Any]) -> float:
-    """Calculate relevance score (mock implementation)"""
+    """Calculate a lightweight relevance proxy for local inspection only."""
     if not tests:
         return 0.0
     

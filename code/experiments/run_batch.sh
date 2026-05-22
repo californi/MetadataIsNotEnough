@@ -29,8 +29,6 @@ for version in "${VERSIONS[@]}"; do
     echo ""
 done
 
-echo "[INFO] Aggregating metrics..."
-python -m experiments.collect_metrics --aggregate || true
 
 echo "[OK] Batch completed."
 echo "[OK] Results saved to: experiments_data/experiments/v1_vs_v2_x/ for each version"

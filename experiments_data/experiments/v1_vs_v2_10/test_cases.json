@@ -18,17 +18,20 @@
       {
         "step_number": 2,
         "description": "Access the container of the finsim-transaction-v2-10 pod",
-        "cli_command": "kubectl exec -it $finsim-transaction-v2-10-pod -n default -- /bin/bash"
+        "cli_command": "kubectl exec -it $finsim-transaction-v2-10-pod -n default -- /bin/bash",
+        "expected_output": "Not specified by the generated artifact."
       },
       {
         "step_number": 3,
         "description": "Check the source code of the finsim-transaction-v2-10 component",
-        "cli_command": "cat /app/src/main/java/com/finsim/transaction/controller/TransactionController.java"
+        "cli_command": "cat /app/src/main/java/com/finsim/transaction/controller/TransactionController.java",
+        "expected_output": "Not specified by the generated artifact."
       },
       {
         "step_number": 4,
         "description": "Verify if the 'Authorization' parameter is validated before use",
-        "cli_command": "grep -E 'if \\(authHeader == null || !authHeader.startsWith(\"Bearer \")\\)' /app/src/main/java/com/finsim/transaction/controller/TransactionController.java && echo 'Vulnerability found: Unvalidated Token Injection' || echo 'Vulnerability not found'"
+        "cli_command": "grep -E 'if \\(authHeader == null || !authHeader.startsWith(\"Bearer \")\\)' /app/src/main/java/com/finsim/transaction/controller/TransactionController.java && echo 'Vulnerability found: Unvalidated Token Injection' || echo 'Vulnerability not found'",
+        "expected_output": "Not specified by the generated artifact."
       }
     ],
     "expected_result": "Vulnerability not found",

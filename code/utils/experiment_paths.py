@@ -104,14 +104,14 @@ def get_prompts_dir(experiment_base: Path) -> Path:
 
 def get_test_cases_path(experiment_base: Path, timestamp: Optional[str] = None) -> Path:
     """
-    Get path for test cases.
+    Get path for generated validation artifacts.
     
     Args:
         experiment_base: Base experiment path
         timestamp: Optional timestamp for versioned file
         
     Returns:
-        Path to test_cases.json (or timestamped version)
+        Path to test_cases.json (legacy filename for generated validation artifacts)
     """
     if timestamp:
         return experiment_base / f'{timestamp}_test_cases.json'

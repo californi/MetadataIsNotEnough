@@ -110,7 +110,7 @@ The paper discusses both metadata-grounded prompts and generic prompts without d
 experiments_data/baselines/generic_prompts/
 ```
 
-These examples intentionally omit namespaces, service names, deployment identifiers, security changes, and runtime adaptation context. They support the qualitative observations reported in the paper regarding generalized Kubernetes assumptions, default namespace usage, placeholder persistence, and limited deployment contextualization.
+These examples intentionally omit namespaces, service names, deployment identifiers, security changes, and runtime adaptation context. They support the qualitative observations reported in the paper regarding generalized Kubernetes assumptions, default namespace usage, placeholder persistence, and limited deployment contextualization. The generic-prompt baseline directory provides representative examples used to support the qualitative comparison, rather than a full quantitative benchmark.
 
 ## Key Components
 
@@ -341,6 +341,10 @@ The repository supports the exploratory workflow reported in the paper:
 - **Qualitative inspection material**: prompts, metadata, generated artifacts, and baseline examples are available for external review.
 
 The package does not claim to provide a fully automated test-effectiveness evaluation. The generated artifacts were inspected for contextual grounding, namespace consistency, placeholder persistence, deployment specificity, and operational ambiguity, as described in the paper.
+
+## Auxiliary Scripts and Metrics
+
+The experiment scripts execute the exploratory generation pipeline and regenerate metadata, prompts, and validation artifacts. The optional `collect_metrics.py` helper is kept only for lightweight local inspection and smoke checking. Its auxiliary values are not part of the analyses reported in the paper and should not be interpreted as coverage, test effectiveness, fault-detection, or execution-success measurements.
 
 ## Notes on Secrets and Credentials
 

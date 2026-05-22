@@ -130,8 +130,8 @@ COVERAGE REQUIREMENT:
 - Coverage should match complexity level ({complexity_level})
 - Cover all change types: {', '.join(change_types) if change_types else 'None'}
 
-TASK: Generate specific, actionable test prompts that can be used to generate test cases.
-Each prompt should be clear, testable, and focused on validating the changes detected.
+TASK: Generate specific, actionable validation prompts that can be used to generate Kubernetes validation artifacts.
+Each prompt should be clear, inspectable, and focused on validating the changes detected.
 
 GENERATION GUIDELINES:
 - Number of changes: {changes_count} → Generate appropriate number of prompts
@@ -211,7 +211,7 @@ def generate_test_cases(
     llm_client=None
 ) -> List[Dict[str, Any]]:
     """
-    Generate test cases from test prompts using LLM.
+    Generate validation artifacts from validation prompts using the LLM client.
     
     Args:
         test_prompts: List of test prompts
@@ -219,7 +219,7 @@ def generate_test_cases(
         llm_client: LLM client instance (creates mock if None)
         
     Returns:
-        List of generated test cases
+        List of generated validation artifacts
     """
     if llm_client is None:
         llm_client = create_client()
@@ -564,7 +564,7 @@ def save_test_prompts(prompts: List[Dict[str, Any]], output_dir: Path,
     with open(prompts_path, 'w') as f:
         json.dump(prompts, f, indent=2)
     
-    # Also save a natural language version showing what was used to generate test_prompts
+    # Also save a natural language version showing what was used to generate validation prompts
     # This documents the prompt generation process
     try:
         test_strategist_output = load_test_strategist_output()
@@ -578,7 +578,7 @@ def save_test_prompts(prompts: List[Dict[str, Any]], output_dir: Path,
 {json.dumps(metadata, indent=2)}"""
             prompt_generation_doc = f"""# Test Prompts Generation Prompt
 
-This document shows the natural language prompt that was used to generate the test prompts in `{prompts_path.name}`.
+This document shows the natural language prompt that was used to generate the validation prompts in `{prompts_path.name}`.
 
 ## Test Strategist Output
 
@@ -586,10 +586,10 @@ This document shows the natural language prompt that was used to generate the te
 
 ## Generation Instructions
 
-Based on the test strategist recommendations and system metadata above, generate specific, actionable test prompts that can be used to generate test cases.
+Based on the validation strategist recommendations and system metadata above, generate specific, actionable validation prompts that can be used to generate Kubernetes validation artifacts.
 
 Each prompt should be:
-- Clear and testable
+- Clear and inspectable
 - Focused on validating the changes detected
 - Include test_id, prompt_text, test_type, and priority
 
@@ -608,10 +608,10 @@ def save_test_cases(test_cases: List[Dict[str, Any]], output_dir: Path,
                    version_comparison: Optional[str] = None,
                    metadata: Optional[Dict[str, Any]] = None):
     """
-    Save generated test cases in organized experiment structure.
+    Save generated validation artifacts in the organized experiment structure.
     
     Args:
-        test_cases: List of test cases
+        test_cases: List of generated validation artifacts; variable name retained for backward compatibility
         output_dir: Legacy output directory (for backward compatibility)
         version_comparison: Optional version comparison (e.g., 'v1_vs_v2_1')
     """
@@ -651,7 +651,7 @@ def save_test_cases(test_cases: List[Dict[str, Any]], output_dir: Path,
             except Exception as e:
                 logger.warning(f"Error backing up {old_file.name}: {e}")
     
-    # Validate test cases have CLI commands before saving
+    # Validate generated artifacts have CLI commands before saving
     validated_test_cases = []
     for tc in test_cases:
         if isinstance(tc, dict):
@@ -670,14 +670,14 @@ def save_test_cases(test_cases: List[Dict[str, Any]], output_dir: Path,
             if 'cli_commands' in tc and isinstance(tc.get('cli_commands'), list) and len(tc['cli_commands']) > 0:
                 has_cli = True
             
-            # Only include test cases with CLI commands
+            # Only include generated artifacts with CLI commands
             if has_cli:
                 validated_test_cases.append(tc)
             else:
-                logger.warning(f"Test case '{tc.get('test_id', 'unknown')}' has no CLI commands, skipping")
+                logger.warning(f"Generated artifact '{tc.get('test_id', 'unknown')}' has no CLI commands, skipping")
     
     if not validated_test_cases:
-        logger.warning(f"No test cases with CLI commands to save for {version_comparison}")
+        logger.warning(f"No generated artifacts with CLI commands to save for {version_comparison}")
         # Still save empty array to maintain structure
         validated_test_cases = []
     
@@ -691,7 +691,7 @@ def save_test_cases(test_cases: List[Dict[str, Any]], output_dir: Path,
     with open(main_path, 'w') as f:
         json.dump(validated_test_cases, f, indent=2)
     
-    # Save a natural language document explaining the test case generation process
+    # Save a natural language document explaining the validation artifact generation process
     try:
         # Load test prompts from the saved file
         prompts_dir = get_prompts_dir(experiment_base)
@@ -702,13 +702,13 @@ def save_test_cases(test_cases: List[Dict[str, Any]], output_dir: Path,
                 test_prompts = json.load(f)
         
         if test_prompts:
-            test_case_generation_doc = f"""# Test Case Generation Process
+            test_case_generation_doc = f"""# Validation Artifact Generation Process
 
-This document explains how the test cases in `test_cases.json` were generated.
+This document explains how the validation artifacts in `test_cases.json` were generated. The filename is retained for compatibility with the original pipeline.
 
-## Test Prompts Used
+## Validation Prompts Used
 
-The following test prompts were used to generate the test cases:
+The following validation prompts were used to generate the validation artifacts:
 
 {json.dumps(test_prompts, indent=2)}
 
@@ -734,7 +734,7 @@ CRITICAL: Every step MUST have a "cli_command" field with an executable command.
             with open(doc_path, 'w') as f:
                 f.write(test_case_generation_doc)
     except Exception as e:
-        logger.warning(f"Could not create test case generation documentation: {e}")
+        logger.warning(f"Could not create validation artifact generation documentation: {e}")
     
     return main_path
 
@@ -768,21 +768,21 @@ if __name__ == '__main__':
     # Initialize LLM client
     llm_client = create_client()
     
-    # Generate test prompts
-    print("[INFO] Generating test prompts...")
+    # Generate validation prompts
+    print("[INFO] Generating validation prompts...")
     test_prompts = generate_test_prompts(test_strategist_prompt, metadata, llm_client)
     prompts_path = save_test_prompts(test_prompts, prompts_output_dir, 
                                    version_comparison=version_comparison,
                                    metadata=metadata)
-    print(f"[OK] Test prompts saved to: {prompts_path}")
+    print(f"[OK] Validation prompts saved to: {prompts_path}")
     
-    # Generate test cases
-    print("[INFO] Generating test cases...")
+    # Generate validation artifacts
+    print("[INFO] Generating validation artifacts...")
     test_cases = generate_test_cases(test_prompts, metadata, llm_client)
     cases_path = save_test_cases(test_cases, tests_output_dir, 
                                 version_comparison=version_comparison,
                                 metadata=metadata)
-    print(f"[OK] Test cases saved to: {cases_path}")
+    print(f"[OK] Validation artifacts saved to: {cases_path}")
     
-    print(f"\n[OK] Generated {len(test_prompts)} prompts and {len(test_cases)} test cases")
+    print(f"\n[OK] Generated {len(test_prompts)} prompts and {len(test_cases)} validation artifacts")
 

@@ -24,8 +24,6 @@ python -m test_strategist.test_strategist
 echo "[INFO] Generating validation prompts and artifacts..."
 python -m prompt_generator.prompt_generator
 
-echo "[INFO] Collecting metrics..."
-python -m experiments.collect_metrics --last-run || true
 
 echo "[OK] Experiment completed."
 echo "[OK] Results saved to: experiments_data/experiments/v1_vs_${EXPERIMENT_VERSION}/"
