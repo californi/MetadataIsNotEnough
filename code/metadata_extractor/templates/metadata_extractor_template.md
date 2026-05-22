@@ -18,9 +18,9 @@ Number of changes detected: {{ changes_count }}
 Complexity level: {{ complexity_level }}
 Change types: {{ change_types }}
 
-## TEST OBJECTIVES
+## VALIDATION OBJECTIVES
 
-Consider the following when generating test ideas:
+Consider the following when generating validation ideas:
 - Number of changes: {{ changes_count }} changes detected
 - Complexity: {{ complexity_level }} complexity level
 - Change types: {{ change_types }}
@@ -28,11 +28,11 @@ Consider the following when generating test ideas:
 
 ## TASK
 
-From the context above, recommend TEST TYPES and list concrete TEST IDEAS.
-Generate as many test ideas as necessary to comprehensively cover the detected changes.
-The number of test ideas should be proportional to:
+From the context above, recommend VALIDATION TYPES and list concrete VALIDATION IDEAS.
+Generate as many validation ideas as necessary to comprehensively cover the detected changes.
+The number of validation ideas should be proportional to:
 - The number of changes ({{ changes_count }} changes)
 - The complexity level ({{ complexity_level }})
 - The types of changes ({{ change_types }})
 
-Generate sufficient test ideas to ensure comprehensive coverage.
+Generate sufficient validation ideas to ensure comprehensive exploratory coverage.

@@ -1,14 +1,16 @@
 # Metadata-Guided Prompting for Kubernetes Validation Artifact Generation
 
-This repository contains the implementation and replication artifacts for an exploratory study on metadata-guided prompting for Kubernetes validation artifact generation. The package supports the paper "Exploring Metadata Grounding for LLM-Based Infrastructure-Aware Validation in Kubernetes" (SBES-IIER 2026).
+This repository contains the implementation and replication artifacts for an exploratory study on metadata-guided prompting for Kubernetes validation artifact generation. The package supports the paper **"Exploring Metadata Grounding for LLM-Based Infrastructure-Aware Validation in Kubernetes"** (SBES-IIER 2026).
 
-The repository is intended to support double-blind review and exploratory reproducibility. It includes Kubernetes deployment artifacts, extracted metadata examples, prompt templates, generated prompts, generated validation artifacts, and scripts used to execute the exploratory pipeline.
+The repository is intended to support double-blind review and exploratory reproducibility. It includes Kubernetes deployment artifacts, extracted metadata examples, prompt templates, generated prompts, generated validation artifacts, generic-prompt baseline examples, and scripts used to execute the exploratory pipeline.
 
 ## Scope and Terminology
 
-The paper refers to the generated outputs as **validation artifacts**, **CLI-oriented validation artifacts**, or **Kubernetes inspection commands**. Some implementation files still use the historical name `test_cases.json` for compatibility with the original pipeline. In this repository, `test_cases.json` should be interpreted as the structured JSON file containing generated validation artifacts, including `kubectl` and `curl` commands, preconditions, execution steps, and expected observations.
+The paper refers to the generated outputs as **validation artifacts**, **CLI-oriented validation artifacts**, **Kubernetes inspection commands**, or **runtime-oriented verification procedures**. Some implementation files still use the historical name `test_cases.json` for compatibility with the original pipeline. In this repository, `test_cases.json` should be interpreted as the structured JSON file containing generated validation artifacts, including `kubectl` and `curl` commands, preconditions, execution steps, and expected observations.
 
 All credentials, secrets, tokens, service names, and application identifiers included in the artifacts are synthetic and used only for exploratory validation scenarios.
+
+Some examples in the paper are simplified representative artifacts used for presentation clarity. The complete replication package contains the generated artifacts for the Finsim Kubernetes deployment scenarios used in the exploratory analysis, as well as a small generic-prompt baseline directory with representative generic examples discussed in the paper.
 
 ## Overview
 
@@ -25,7 +27,7 @@ The exploratory package contains 11 deployment versions: one baseline version (`
 ## Repository Structure
 
 ```text
-SBES-IIER-2026/
+anonymous-k8s-llm-study/
 ├── code/                          # Source code
 │   ├── metadata_extractor/         # Metadata extraction module
 │   ├── test_strategist/            # Strategy/prompt planning module
@@ -34,6 +36,7 @@ SBES-IIER-2026/
 │   ├── utils/                      # Path and JSON utilities
 │   └── experiments/                # Experiment execution scripts
 ├── experiments_data/               # Experimental data and generated artifacts
+│   ├── baselines/                  # Generic-prompt baseline examples
 │   ├── data/                       # Input Kubernetes artifacts
 │   │   └── artifacts/              # v1 and v2_x YAML artifacts
 │   └── experiments/                # Generated experiment outputs
@@ -47,7 +50,7 @@ SBES-IIER-2026/
 
 ## Pipeline Architecture
 
-The system follows a five-stage exploratory pipeline.
+The system follows the exploratory workflow described in the paper.
 
 ### Stage 1: Artifact Analysis
 
@@ -99,6 +102,16 @@ The generation stage creates structured validation artifacts. Each artifact may 
 
 - `test_cases.json`, which stores the generated validation artifacts in JSON format.
 
+## Generic Prompt Baseline
+
+The paper discusses both metadata-grounded prompts and generic prompts without deployment-specific metadata. Representative generic prompts and generated artifacts are available in:
+
+```text
+experiments_data/baselines/generic_prompts/
+```
+
+These examples intentionally omit namespaces, service names, deployment identifiers, security changes, and runtime adaptation context. They support the qualitative observations reported in the paper regarding generalized Kubernetes assumptions, default namespace usage, placeholder persistence, and limited deployment contextualization.
+
 ## Key Components
 
 ### Metadata Extractor (`code/metadata_extractor/metadata_extractor.py`)
@@ -125,7 +138,7 @@ Main functions include:
 
 - `load_metadata_extractor_output(metadata_path)`;
 - `choose_test_objectives(metadata)`;
-- `render_test_strategist_prompt(metadata, template_path)`;
+- `render_test_strategist_prompt(metadata, objectives, metadata_extractor_output, template_path)`;
 - `save_test_strategist_output(prompt, output_dir, version_comparison)`.
 
 ### Prompt Generator (`code/prompt_generator/prompt_generator.py`)
@@ -136,7 +149,6 @@ Main functions include:
 
 - `generate_test_prompts(test_strategist_prompt, metadata, llm_client)`;
 - `generate_test_cases(test_prompts, metadata, llm_client)`;
-- `extract_cli_commands_from_response(prompt_text, content)`;
 - `save_test_prompts(prompts, output_dir, version_comparison, metadata)`;
 - `save_test_cases(test_cases, output_dir, version_comparison, metadata)`.
 
@@ -202,25 +214,35 @@ The generated JSON file follows the structure below:
 
 ## Running Experiments
 
+Install dependencies first:
+
+```bash
+cd anonymous-k8s-llm-study/code
+pip install -r requirements.txt
+```
+
+Return to the repository root before running the scripts:
+
+```bash
+cd ..
+```
+
 ### Single Experiment
 
 ```bash
-cd SBES-IIER-2026/code/experiments
-export EXPERIMENT_VERSION=v2_1
-./run_experiment.sh
+MOCK_MODE=true EXPERIMENT_VERSION=v2_1 bash ./code/experiments/run_experiment.sh
 ```
 
 The script executes the pipeline for one comparison and stores outputs under:
 
 ```text
-SBES-IIER-2026/experiments_data/experiments/v1_vs_v2_1/
+experiments_data/experiments/v1_vs_v2_1/
 ```
 
 ### Batch Experiments
 
 ```bash
-cd SBES-IIER-2026/code/experiments
-./run_batch.sh
+MOCK_MODE=true bash ./code/experiments/run_batch.sh
 ```
 
 This executes the pipeline for all evolved versions (`v2_1` through `v2_10`).
@@ -231,7 +253,7 @@ This executes the pipeline for all evolved versions (`v2_1` through `v2_10`).
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path('SBES-IIER-2026/code').absolute()))
+sys.path.insert(0, str(Path('code').absolute()))
 
 from metadata_extractor.metadata_extractor import (
     load_artifacts, preprocess, identify_architecture,
@@ -245,8 +267,10 @@ from prompt_generator.prompt_generator import (
 )
 from llm_service.client import LLMClient
 
-artifacts = load_artifacts('experiments_data/data/artifacts/v1/finsim-v1.yaml',
-                           'experiments_data/data/artifacts/v2_1/finsim-v2-1.yaml')
+artifacts = load_artifacts(
+    'experiments_data/data/artifacts/v1/finsim-v1.yaml',
+    'experiments_data/data/artifacts/v2_1/finsim-v2-1.yaml'
+)
 preprocessed = preprocess(artifacts)
 architecture = identify_architecture(preprocessed)
 infrastructure = identify_infrastructure(preprocessed)
@@ -255,8 +279,10 @@ metadata = build_metadata_json(architecture, infrastructure, changes)
 
 test_objectives = choose_test_objectives(metadata)
 strategy_prompt = render_test_strategist_prompt(
-    metadata,
-    'code/test_strategist/templates/test_strategist_template.md'
+    metadata=metadata,
+    objectives=test_objectives,
+    metadata_extractor_output=None,
+    template_path='code/test_strategist/templates/test_strategist_template.md'
 )
 
 llm_client = LLMClient()
@@ -265,13 +291,6 @@ test_cases = generate_test_cases(test_prompts, metadata, llm_client)
 ```
 
 ## Configuration
-
-Install dependencies:
-
-```bash
-cd SBES-IIER-2026/code
-pip install -r requirements.txt
-```
 
 Main dependencies:
 
@@ -318,7 +337,8 @@ The repository supports the exploratory workflow reported in the paper:
 - **Metadata extraction**: stored in each `generated_metadata/metadata.json` file.
 - **Prompt construction**: stored in `generated_prompts/`.
 - **Generated validation artifacts**: stored in `test_cases.json` for each comparison.
-- **Qualitative inspection material**: prompts, metadata, and generated artifacts are available for external review.
+- **Generic-prompt examples**: stored in `experiments_data/baselines/generic_prompts/`.
+- **Qualitative inspection material**: prompts, metadata, generated artifacts, and baseline examples are available for external review.
 
 The package does not claim to provide a fully automated test-effectiveness evaluation. The generated artifacts were inspected for contextual grounding, namespace consistency, placeholder persistence, deployment specificity, and operational ambiguity, as described in the paper.
 

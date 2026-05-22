@@ -1,4 +1,4 @@
-# Test Strategist Prompt Template
+# Validation Strategist Prompt Template
 
 ## GIVEN RECOMMENDATIONS
 
@@ -16,7 +16,7 @@
 
 ## TASK
 
-Based on the recommendations above and the metadata provided, derive a compact TEST PLAN.
-For each test: goal, preconditions, steps, oracle.
+Based on the recommendations above and the metadata provided, derive a compact VALIDATION PLAN.
+For each validation artifact: goal, preconditions, steps, CLI commands, and oracle.
 
-Output as JSON list with fields [id, goal, steps, oracle].
+Output as JSON list with fields [id, goal, steps, cli_commands, oracle].

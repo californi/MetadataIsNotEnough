@@ -1,0 +1,14 @@
+[
+  {
+    "paper_table_context": "Security-oriented metadata grounding",
+    "representative_prompt_information": "Authentication service modification, JWT secret update, and security adaptation metadata",
+    "representative_generated_artifact": "kubectl exec deployment/auth-service -n finance-prod -- env | grep JWT",
+    "note": "Presentation-oriented example used to illustrate the qualitative pattern described in the paper. Complete Finsim artifacts are available under experiments_data/experiments/."
+  },
+  {
+    "paper_table_context": "Configuration-aware prompting",
+    "representative_prompt_information": "Modified ConfigMap variables, namespace metadata, and infrastructure adaptation information",
+    "representative_generated_artifact": "kubectl get configmap payment-config -n finance-prod -o yaml",
+    "note": "Presentation-oriented example used to illustrate the qualitative pattern described in the paper. Complete Finsim artifacts are available under experiments_data/experiments/."
+  }
+]

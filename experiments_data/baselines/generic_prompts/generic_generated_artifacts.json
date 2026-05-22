@@ -1,0 +1,20 @@
+[
+  {
+    "prompt_context": "Generic prompting",
+    "representative_prompt": "Generate Kubernetes commands to validate deployment health.",
+    "generated_artifact": "kubectl get pods -n default",
+    "observed_behavior": "Broad operational validation with generalized namespace assumptions"
+  },
+  {
+    "prompt_context": "Limited contextual grounding",
+    "representative_prompt": "Generate commands to inspect application logs.",
+    "generated_artifact": "kubectl logs deployment/example-app",
+    "observed_behavior": "Placeholder persistence and unresolved deployment references"
+  },
+  {
+    "prompt_context": "Generic service inspection",
+    "representative_prompt": "Generate Kubernetes commands to inspect service availability.",
+    "generated_artifact": "kubectl get svc -n default",
+    "observed_behavior": "Generic operational inspection without deployment-specific resource grounding"
+  }
+]
