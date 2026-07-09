@@ -1,7 +1,7 @@
-# Generic Prompt Baseline
+# Generic Prompt Contrastive Examples
 
-This directory contains representative generic prompts and generated artifacts used during exploratory comparison with metadata-grounded prompts.
+This directory contains representative generic prompts and generated artifacts used as contrastive examples for the VEM 2026 submission.
 
-These prompts intentionally omit deployment-specific metadata such as namespaces, service names, deployment identifiers, security changes, and runtime adaptation context. They support the qualitative observations reported in the paper regarding generalized Kubernetes assumptions, default namespace usage, placeholder persistence, and limited deployment contextualization.
+These prompts intentionally omit deployment-specific metadata such as namespaces, service names, deployment identifiers, security changes, and runtime adaptation context. They document how underspecified prompts can lead to generalized Kubernetes assumptions, default namespace usage, placeholder persistence, and limited deployment contextualization.
 
-The examples in this directory are representative baseline artifacts used to document the qualitative comparison between generic prompting and metadata-grounded prompting. They are not intended to represent a complete execution benchmark or a quantitative baseline.
+The examples in this directory are representative contrastive artifacts. They are not intended to represent a complete execution benchmark, a balanced quantitative baseline, or the source of the numerical indicators reported in the paper.
