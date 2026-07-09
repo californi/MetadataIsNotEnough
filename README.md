@@ -25,7 +25,7 @@ The paper refers to the generated outputs as **validation artifacts**, **CLI-ori
 
 All credentials, secrets, tokens, service names, and application identifiers included in the artifacts are synthetic and used only for exploratory validation scenarios.
 
-Some examples in the paper are simplified representative artifacts used for presentation clarity. The complete replication package contains the generated artifacts for the Finsim Kubernetes deployment scenarios used in the exploratory analysis, as well as a small generic-prompt baseline directory with representative generic examples discussed in the paper.
+Some examples in the paper are simplified representative artifacts used for presentation clarity. The complete replication package contains the generated artifacts for the Finsim Kubernetes deployment scenarios used in the exploratory analysis, as well as a small generic-prompt contrastive examples directory with representative generic examples discussed in the paper.
 
 ## Overview
 
@@ -37,7 +37,7 @@ The pipeline generates Kubernetes validation artifacts by:
 4. using an LLM or deterministic mock mode to generate CLI-oriented validation artifacts;
 5. storing generated prompts, metadata, and validation artifacts for inspection.
 
-The exploratory package contains 11 deployment versions: one baseline version (`v1`) and ten evolved versions (`v2_1` to `v2_10`. These correspond to the 10 comparison scenarios reported in the paper (`v1_vs_v2_1` to `v1_vs_v2_10`).
+The exploratory package contains 11 deployment versions: one baseline version (`v1`) and ten evolved versions (`v2_1` to `v2_10`). These correspond to the 10 comparison scenarios reported in the paper (`v1_vs_v2_1` to `v1_vs_v2_10`).
 
 ## Repository Structure
 
@@ -51,7 +51,7 @@ anonymous-k8s-llm-study/
 │   ├── utils/                      # Path and JSON utilities
 │   └── experiments/                # Experiment execution scripts
 ├── experiments_data/               # Experimental data and generated artifacts
-│   ├── baselines/                  # Generic-prompt baseline examples
+│   ├── baselines/                  # Generic-prompt contrastive examples
 │   ├── data/                       # Input Kubernetes artifacts
 │   │   └── artifacts/              # v1 and v2_x YAML artifacts
 │   └── experiments/                # Generated experiment outputs
@@ -96,7 +96,7 @@ The metadata extraction module identifies:
 
 ### Stage 4: Prompt Construction
 
-The prompt construction stage creates metadata-aware prompts from the extracted deployment information.
+The prompt construction stage creates metadata-grounded prompts from the extracted deployment information.
 
 **Output**:
 
@@ -117,7 +117,7 @@ The generation stage creates structured validation artifacts. Each artifact may 
 
 - `test_cases.json`, which stores the generated validation artifacts in JSON format.
 
-## Generic Prompt Baseline
+## Generic Prompt Contrastive Examples
 
 The paper discusses metadata-grounded prompts and generic prompts without deployment-specific metadata. Representative generic prompts and generated artifacts are available in:
 
