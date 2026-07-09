@@ -1,8 +1,23 @@
-# Metadata-Guided Prompting for Kubernetes Validation Artifact Generation
+# Metadata Is Not Enough: Kubernetes Validation Artifact Replication Package
 
-This repository contains the implementation and replication artifacts for an exploratory study on metadata-guided prompting for Kubernetes validation artifact generation. The package supports the paper **"Exploring Metadata Grounding for LLM-Based Infrastructure-Aware Validation in Kubernetes"** (SBES-IIER 2026).
+This repository contains the implementation and replication artifacts for the VEM 2026 submission **"Metadata Is Not Enough: Characterizing Failure Modes in LLM-Generated Kubernetes Validation Artifacts"**.
 
-The repository is intended to support double-blind review and exploratory reproducibility. It includes Kubernetes deployment artifacts, extracted metadata examples, prompt templates, generated prompts, generated validation artifacts, generic-prompt baseline examples, and scripts used to execute the exploratory pipeline.
+The repository is intended to support double-blind review, open-science inspection, and exploratory reproducibility for the 14th Workshop on Software Visualization, Evolution and Maintenance (VEM 2026). It includes Kubernetes deployment artifacts, extracted metadata examples, prompt templates, generated prompts, generated validation artifacts, generic-prompt contrastive examples, and scripts used to execute the exploratory pipeline.
+
+## VEM 2026 Review Scope
+
+This package is prepared for anonymous review at VEM 2026. It follows the paper's framing as a pre-execution grounding audit of LLM-generated Kubernetes validation artifacts, not as a runtime test-effectiveness benchmark.
+
+The package supports inspection of:
+
+- the Kubernetes manifests used as input deployment artifacts;
+- the metadata extracted from baseline and evolved deployment versions;
+- the metadata-grounded prompts used to generate validation artifacts;
+- the generated CLI-oriented validation artifacts;
+- the lightweight operational indicators reported in the paper; and
+- the representative generic-prompt examples used only as contrastive material.
+
+No author-identifying information is intentionally included in this repository.
 
 ## Scope and Terminology
 
@@ -18,11 +33,11 @@ The pipeline generates Kubernetes validation artifacts by:
 
 1. loading baseline and evolved Kubernetes artifacts;
 2. extracting architecture, infrastructure, and change metadata;
-3. generating metadata-aware prompts from templates;
+3. generating metadata-grounded prompts from templates;
 4. using an LLM or deterministic mock mode to generate CLI-oriented validation artifacts;
 5. storing generated prompts, metadata, and validation artifacts for inspection.
 
-The exploratory package contains 11 deployment versions: one baseline version (`v1`) and ten evolved versions (`v2_1` to `v2_10`). These correspond to the 10 comparison scenarios reported in the paper (`v1_vs_v2_1` to `v1_vs_v2_10`).
+The exploratory package contains 11 deployment versions: one baseline version (`v1`) and ten evolved versions (`v2_1` to `v2_10`. These correspond to the 10 comparison scenarios reported in the paper (`v1_vs_v2_1` to `v1_vs_v2_10`).
 
 ## Repository Structure
 
@@ -104,13 +119,13 @@ The generation stage creates structured validation artifacts. Each artifact may 
 
 ## Generic Prompt Baseline
 
-The paper discusses both metadata-grounded prompts and generic prompts without deployment-specific metadata. Representative generic prompts and generated artifacts are available in:
+The paper discusses metadata-grounded prompts and generic prompts without deployment-specific metadata. Representative generic prompts and generated artifacts are available in:
 
 ```text
 experiments_data/baselines/generic_prompts/
 ```
 
-These examples intentionally omit namespaces, service names, deployment identifiers, security changes, and runtime adaptation context. They support the qualitative observations reported in the paper regarding generalized Kubernetes assumptions, default namespace usage, placeholder persistence, and limited deployment contextualization. The generic-prompt baseline directory provides representative examples used to support the qualitative comparison, rather than a full quantitative benchmark.
+These examples intentionally omit namespaces, service names, deployment identifiers, security changes, and runtime adaptation context. They are included as contrastive examples of prompt underspecification. They are not used as a balanced quantitative benchmark, and the numerical claims in the paper are scoped to the metadata-grounded artifact corpus.
 
 ## Key Components
 
@@ -329,18 +344,18 @@ Each comparison includes:
 - generated prompts;
 - generated validation artifacts with CLI commands.
 
-## Consistency with the Paper
+## Consistency with the VEM 2026 Paper
 
-The repository supports the exploratory workflow reported in the paper:
+The repository supports the exploratory workflow reported in the VEM 2026 submission:
 
 - **11 deployment versions**: `v1` plus `v2_1` to `v2_10`.
 - **Metadata extraction**: stored in each `generated_metadata/metadata.json` file.
 - **Prompt construction**: stored in `generated_prompts/`.
 - **Generated validation artifacts**: stored in `test_cases.json` for each comparison.
-- **Generic-prompt examples**: stored in `experiments_data/baselines/generic_prompts/`.
-- **Qualitative inspection material**: prompts, metadata, generated artifacts, and baseline examples are available for external review.
+- **Generic-prompt contrastive examples**: stored in `experiments_data/baselines/generic_prompts/`.
+- **Qualitative inspection material**: prompts, metadata, generated artifacts, and contrastive examples are available for external review.
 
-The package does not claim to provide a fully automated test-effectiveness evaluation. The generated artifacts were inspected for contextual grounding, namespace consistency, placeholder persistence, deployment specificity, and operational ambiguity, as described in the paper.
+The package does not claim to provide a fully automated test-effectiveness evaluation. The generated artifacts were inspected using pre-execution grounding indicators: declared resource references, placeholder persistence, undeclared resource references, explicit default-namespace binding, and command type.
 
 ## Auxiliary Scripts and Metrics
 
