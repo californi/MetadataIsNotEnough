@@ -1,12 +1,21 @@
-# Metadata Is Not Enough: Kubernetes Validation Artifact Replication Package
+# Metadata Is Not Enough: VEM 2026 Replication Package
 
-This repository contains the implementation and replication artifacts for the VEM 2026 submission **"Metadata Is Not Enough: Characterizing Failure Modes in LLM-Generated Kubernetes Validation Artifacts"**.
+This repository accompanies the VEM 2026 camera-ready paper **"Metadata Is Not Enough: Characterizing Pre-Execution Issues in Mixtral-Generated Kubernetes Validation Commands."**
 
-The repository is intended to support double-blind review, open-science inspection, and exploratory reproducibility for the 14th Workshop on Software Visualization, Evolution and Maintenance (VEM 2026). It includes Kubernetes deployment artifacts, extracted metadata examples, prompt templates, generated prompts, generated validation artifacts, generic-prompt contrastive examples, and scripts used to execute the exploratory pipeline.
+It supports open-science inspection and exploratory reproducibility for the 14th Workshop on Software Visualization, Evolution and Maintenance (VEM 2026). The package includes prepared Kubernetes manifests, extracted metadata, filled prompt templates, retained Mixtral-generated validation artifacts, qualitative generic-prompt examples, the generation pipeline, and the deterministic command-level evidence used in the paper.
 
-## VEM 2026 Review Scope
+## Paper and Authors
 
-This package is prepared for anonymous review at VEM 2026. It follows the paper's framing as a pre-execution grounding audit of LLM-generated Kubernetes validation artifacts, not as a runtime test-effectiveness benchmark.
+- Bento Rafael Siqueira, Federal University of Lavras — `bento.siqueira@ufla.br`
+- Samira Santos da Silva, Federal University of Lavras — `samirasilva@ufla.br`
+- Johnatan Alves Oliveira, Federal University of Lavras — `johnatan.oliveira@ufla.br`
+- Juka Gonçalves, Federal University of Lavras — `juka.goncalves@estudante.ufla.br`
+- Maria Júlia Pedroso Pimenta, Federal University of Lavras — `maria.pimenta3@estudante.ufla.br`
+- Fabiano Cutigi Ferrari, Federal University of São Carlos — `fcferrari@ufscar.br`
+
+## Camera-Ready Scope
+
+The paper reports a descriptive pre-execution audit of Mixtral-generated Kubernetes validation commands. It is not a runtime test-effectiveness benchmark and does not claim that metadata grounding outperforms generic prompting.
 
 The package supports inspection of:
 
@@ -15,9 +24,25 @@ The package supports inspection of:
 - the metadata-grounded prompts used to generate validation artifacts;
 - the generated CLI-oriented validation artifacts;
 - the lightweight operational indicators reported in the paper; and
-- the representative generic-prompt examples used only as contrastive material.
+- the representative generic-prompt examples used only as contrastive material; and
+- the deterministic indicator extractor and per-command evidence table supporting the camera-ready counts.
 
-No author-identifying information is intentionally included in this repository.
+The three research questions concern declared-resource references (RQ1), selected pre-execution issues and environment bindings (RQ2), and how those indicators vary across deployment-evolution comparisons (RQ3).
+
+## Camera-Ready Results at a Glance
+
+The quantitative corpus contains 34 retained validation files and 178 step-level CLI command units from 10 FinSim evolution comparisons.
+
+| Indicator | Count | Rate |
+|---|---:|---:|
+| Commands with a declared-resource reference | 138 | 77.5% |
+| Commands tagged with `kubectl` | 136 | 76.4% |
+| Commands tagged with `curl`/`echo` | 44 | 24.7% |
+| Commands with unresolved placeholders | 8 | 4.5% |
+| Commands with undeclared-resource references | 11 | 6.2% |
+| Commands with explicit `-n default` | 143 | 80.3% |
+
+Nine of the 11 undeclared-reference occurrences are concentrated in `v1_vs_v2_4`. The default namespace is correct for the inspected manifests, so explicit `-n default` is treated as a concrete environment binding rather than an error. Because no generated command was executed, these values do not establish executability, validation effectiveness, or fault detection.
 
 ## Scope and Terminology
 
@@ -25,7 +50,7 @@ The paper refers to the generated outputs as **validation artifacts**, **CLI-ori
 
 All credentials, secrets, tokens, service names, and application identifiers included in the artifacts are synthetic and used only for exploratory validation scenarios.
 
-Some examples in the paper are simplified representative artifacts used for presentation clarity. The complete replication package contains the generated artifacts for the Finsim Kubernetes deployment scenarios used in the exploratory analysis, as well as a small generic-prompt contrastive examples directory with representative generic examples discussed in the paper.
+Some examples in the paper are simplified representative artifacts used for presentation clarity. The complete replication package contains the generated artifacts for the FinSim Kubernetes deployment scenarios used in the exploratory analysis, as well as a small generic-prompt contrastive examples directory with representative generic examples discussed in the paper.
 
 ## Overview
 
@@ -39,11 +64,19 @@ The pipeline generates Kubernetes validation artifacts by:
 
 The exploratory package contains 11 deployment versions: one baseline version (`v1`) and ten evolved versions (`v2_1` to `v2_10`). These correspond to the 10 comparison scenarios reported in the paper (`v1_vs_v2_1` to `v1_vs_v2_10`).
 
+FinSim is a financial microservice application maintained by Carnegie Mellon University's Software Engineering Institute. The study prepared Kubernetes manifests from source snapshot [`4d7b10838a982d72e4cec74db7ddc5da98681350`](https://github.com/cmu-sei/finsim/tree/4d7b10838a982d72e4cec74db7ddc5da98681350).
+
 ## Repository Structure
 
 ```text
-anonymous-k8s-llm-study/
-├── code/                          # Source code
+metadata-is-not-enough-vem2026/
+├── analysis/                       # Camera-ready evidence and summary tables
+│   ├── command_evidence.csv        # One row per command unit
+│   ├── comparison_summary.csv      # Counts/rates per comparison
+│   ├── summary.json                # Machine-readable totals and rules
+│   └── README.md                   # Audit scope and reproduction notes
+├── code/                           # Source code
+│   ├── analysis/                   # Deterministic indicator extractor
 │   ├── metadata_extractor/         # Metadata extraction module
 │   ├── test_strategist/            # Strategy/prompt planning module
 │   ├── prompt_generator/           # Prompt and validation artifact generation
@@ -51,15 +84,14 @@ anonymous-k8s-llm-study/
 │   ├── utils/                      # Path and JSON utilities
 │   └── experiments/                # Experiment execution scripts
 ├── experiments_data/               # Experimental data and generated artifacts
-│   ├── baselines/                  # Generic-prompt contrastive examples
-│   ├── data/                       # Input Kubernetes artifacts
-│   │   └── artifacts/              # v1 and v2_x YAML artifacts
-│   └── experiments/                # Generated experiment outputs
-│       └── v1_vs_v2_x/             # Per-version comparison directories
-│           ├── artifacts/          # YAML files used in the comparison
-│           ├── generated_metadata/ # Extracted metadata
-│           ├── generated_prompts/  # Filled templates and generated prompts
-│           └── test_cases.json     # Generated validation artifacts
+│   ├── baselines/                  # Qualitative generic-prompt examples
+│   ├── data/artifacts/             # v1 and v2_x Kubernetes manifests
+│   └── experiments/v1_vs_v2_x/     # Retained comparison outputs
+│       ├── artifacts/              # Paired YAML files
+│       ├── generated_metadata/     # Extracted metadata
+│       ├── generated_prompts/      # Filled templates and generated prompts
+│       └── test_cases.json         # Retained validation artifacts
+├── CITATION.cff
 └── README.md
 ```
 
@@ -116,6 +148,24 @@ The generation stage creates structured validation artifacts. Each artifact may 
 **Output**:
 
 - `test_cases.json`, which stores the generated validation artifacts in JSON format.
+
+### Stage 6: Camera-Ready Pre-Execution Audit
+
+The deterministic audit script reads each retained `steps[*].cli_command`, compares lexical resource references with the paired manifests, and records placeholder persistence, undeclared FinSim-like names, explicit namespace binding, and command tags. It does not execute or repair commands.
+
+**Command**:
+
+```bash
+python3 code/analysis/extract_pre_execution_indicators.py --check
+```
+
+**Output**:
+
+- `analysis/command_evidence.csv` with one row per command unit;
+- `analysis/comparison_summary.csv` with the paper's per-comparison table; and
+- `analysis/summary.json` with machine-readable rules and totals.
+
+The `--check` option exits with a nonzero status if any camera-ready count is not reproduced exactly.
 
 ## Generic Prompt Contrastive Examples
 
@@ -177,7 +227,7 @@ Configuration:
 - `MOCK_MODE`: set to `true` for deterministic mock mode or `false` for real LLM inference. The default is `true`.
 - `HF_MODEL`: Hugging Face model name. The default model is `mistralai/Mixtral-8x7B-Instruct-v0.1`.
 
-The paper reports the use of Mixtral-8x7B-Instruct-v0.1. Mock mode is included only to support deterministic local inspection without external API access.
+The paper reports the use of Mixtral-8x7B-Instruct-v0.1 through the Hugging Face inference API with temperature 0.7, maximum output length 2,000 tokens, and recorded seeds 1, 2, and 3. Mock mode is included only to support deterministic local inspection without external API access; it is not an evaluation of model quality.
 
 ## Experiment Structure
 
@@ -227,20 +277,34 @@ The generated JSON file follows the structure below:
 }
 ```
 
-## Running Experiments
+## Reproducing the Camera-Ready Artifact
 
-Install dependencies first:
+### Verify the Reported Tables
 
-```bash
-cd anonymous-k8s-llm-study/code
-pip install -r requirements.txt
-```
-
-Return to the repository root before running the scripts:
+The camera-ready audit uses only the Python standard library:
 
 ```bash
-cd ..
+python3 code/analysis/extract_pre_execution_indicators.py --check
 ```
+
+A successful run prints:
+
+```text
+[OK] All camera-ready counts reproduced exactly.
+[OK] Wrote 178 command rows to .../analysis
+```
+
+### Regenerate Pipeline Outputs
+
+Create an isolated environment and install the generation-pipeline dependencies:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r code/requirements.txt
+```
+
+Mock mode is intended for deterministic smoke checking of the pipeline. It does not recreate the retained Mixtral corpus or evaluate model quality. Running with `MOCK_MODE=false` requires a Hugging Face token and may produce different model outputs as hosted inference services evolve.
 
 ### Single Experiment
 
@@ -260,7 +324,7 @@ experiments_data/experiments/v1_vs_v2_1/
 MOCK_MODE=true bash ./code/experiments/run_batch.sh
 ```
 
-This executes the pipeline for all evolved versions (`v2_1` through `v2_10`).
+This executes the pipeline for all evolved versions (`v2_1` through `v2_10`). Use a copy of the repository if you want to preserve the retained camera-ready outputs unchanged.
 
 ### Python Usage
 
@@ -311,8 +375,7 @@ Main dependencies:
 
 - `huggingface_hub` for Hugging Face inference;
 - `jinja2` for prompt-template rendering;
-- `pyyaml` for Kubernetes YAML parsing;
-- `python-dotenv` for optional environment-variable configuration.
+- `pyyaml` for Kubernetes YAML parsing.
 
 Default configuration file:
 
@@ -344,18 +407,32 @@ Each comparison includes:
 - generated prompts;
 - generated validation artifacts with CLI commands.
 
-## Consistency with the VEM 2026 Paper
+## Alignment with the Camera-Ready Paper
 
-The repository supports the exploratory workflow reported in the VEM 2026 submission:
+The retained data and deterministic audit reproduce the paper's per-comparison table:
 
-- **11 deployment versions**: `v1` plus `v2_1` to `v2_10`.
-- **Metadata extraction**: stored in each `generated_metadata/metadata.json` file.
-- **Prompt construction**: stored in `generated_prompts/`.
-- **Generated validation artifacts**: stored in `test_cases.json` for each comparison.
-- **Generic-prompt contrastive examples**: stored in `experiments_data/baselines/generic_prompts/`.
-- **Qualitative inspection material**: prompts, metadata, generated artifacts, and contrastive examples are available for external review.
+| Comparison | Files | Commands | Declared n (%) | Placeholder n (%) | Undeclared n (%) | `-n default` n (%) |
+|---|---:|---:|---:|---:|---:|---:|
+| `v1_vs_v2_1` | 3 | 18 | 12 (66.7) | 2 (11.1) | 0 (0.0) | 12 (66.7) |
+| `v1_vs_v2_2` | 5 | 26 | 19 (73.1) | 0 (0.0) | 0 (0.0) | 20 (76.9) |
+| `v1_vs_v2_3` | 2 | 14 | 12 (85.7) | 4 (28.6) | 0 (0.0) | 12 (85.7) |
+| `v1_vs_v2_4` | 3 | 16 | 16 (100.0) | 0 (0.0) | 9 (56.3) | 16 (100.0) |
+| `v1_vs_v2_5` | 3 | 15 | 12 (80.0) | 1 (6.7) | 0 (0.0) | 12 (80.0) |
+| `v1_vs_v2_6` | 3 | 12 | 8 (66.7) | 0 (0.0) | 0 (0.0) | 8 (66.7) |
+| `v1_vs_v2_7` | 3 | 14 | 11 (78.6) | 0 (0.0) | 0 (0.0) | 11 (78.6) |
+| `v1_vs_v2_8` | 5 | 26 | 20 (76.9) | 0 (0.0) | 1 (3.8) | 21 (80.8) |
+| `v1_vs_v2_9` | 3 | 17 | 16 (94.1) | 1 (5.9) | 0 (0.0) | 15 (88.2) |
+| `v1_vs_v2_10` | 4 | 20 | 12 (60.0) | 0 (0.0) | 1 (5.0) | 16 (80.0) |
+| **Total** | **34** | **178** | **138 (77.5)** | **8 (4.5)** | **11 (6.2)** | **143 (80.3)** |
 
-The package does not claim to provide a fully automated test-effectiveness evaluation. The generated artifacts were inspected using pre-execution grounding indicators: declared resource references, placeholder persistence, undeclared resource references, explicit default-namespace binding, and command type.
+Traceability links each table row to:
+
+1. the paired manifests under `experiments_data/experiments/<comparison>/artifacts/`;
+2. extracted metadata and filled prompts under the same comparison directory;
+3. the original command in `test_cases.json`; and
+4. the matched name or trigger recorded in `analysis/command_evidence.csv`.
+
+The generic-prompt examples are qualitative contrastive material only. They are not a quota-balanced baseline and are not included in the quantitative table.
 
 ## Auxiliary Scripts and Metrics
 
@@ -367,4 +444,20 @@ The Kubernetes artifacts intentionally include synthetic secret-like values to s
 
 ## Citation
 
-Citation information will be added after the review process.
+Until proceedings metadata and a DOI are available, cite the camera-ready paper as:
+
+```bibtex
+@inproceedings{siqueira2026metadata,
+  title     = {Metadata Is Not Enough: Characterizing Pre-Execution Issues in
+               Mixtral-Generated Kubernetes Validation Commands},
+  author    = {Siqueira, Bento Rafael and Silva, Samira Santos da and
+               Oliveira, Johnatan Alves and Gonçalves, Juka and
+               Pimenta, Maria Júlia Pedroso and Ferrari, Fabiano Cutigi},
+  booktitle = {Proceedings of the 14th Workshop on Software Visualization,
+               Evolution and Maintenance (VEM 2026)},
+  year      = {2026},
+  address   = {São Paulo, SP, Brazil}
+}
+```
+
+Machine-readable metadata is provided in `CITATION.cff`. Add the proceedings DOI to both citation records when it becomes available.

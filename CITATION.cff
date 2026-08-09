@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this replication package, please cite the VEM 2026 paper below."
+title: "Metadata Is Not Enough: VEM 2026 Replication Package"
+type: dataset
+version: 1.0.0
+date-released: 2026-08-09
+authors:
+  - given-names: Bento Rafael
+    family-names: Siqueira
+    affiliation: Federal University of Lavras
+    email: bento.siqueira@ufla.br
+  - given-names: Samira Santos da
+    family-names: Silva
+    affiliation: Federal University of Lavras
+    email: samirasilva@ufla.br
+  - given-names: Johnatan Alves
+    family-names: Oliveira
+    affiliation: Federal University of Lavras
+    email: johnatan.oliveira@ufla.br
+  - given-names: Juka
+    family-names: Gonçalves
+    affiliation: Federal University of Lavras
+    email: juka.goncalves@estudante.ufla.br
+  - given-names: Maria Júlia Pedroso
+    family-names: Pimenta
+    affiliation: Federal University of Lavras
+    email: maria.pimenta3@estudante.ufla.br
+  - given-names: Fabiano Cutigi
+    family-names: Ferrari
+    affiliation: Federal University of São Carlos
+    email: fcferrari@ufscar.br
+preferred-citation:
+  type: conference-paper
+  title: "Metadata Is Not Enough: Characterizing Pre-Execution Issues in Mixtral-Generated Kubernetes Validation Commands"
+  year: 2026
+  collection-title: "Proceedings of the 14th Workshop on Software Visualization, Evolution and Maintenance (VEM 2026)"
+  authors:
+    - given-names: Bento Rafael
+      family-names: Siqueira
+    - given-names: Samira Santos da
+      family-names: Silva
+    - given-names: Johnatan Alves
+      family-names: Oliveira
+    - given-names: Juka
+      family-names: Gonçalves
+    - given-names: Maria Júlia Pedroso
+      family-names: Pimenta
+    - given-names: Fabiano Cutigi
+      family-names: Ferrari

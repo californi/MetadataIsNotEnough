@@ -1,0 +1,11 @@
+comparison,validation_files,command_units,declared_resource_refs,declared_rate_pct,placeholder_commands,placeholder_rate_pct,undeclared_resource_refs,undeclared_rate_pct,explicit_default_namespace,default_namespace_rate_pct,kubectl_tags,curl_echo_tags
+v1_vs_v2_1,3,18,12,66.7,2,11.1,0,0.0,12,66.7,12,6
+v1_vs_v2_2,5,26,19,73.1,0,0.0,0,0.0,20,76.9,20,6
+v1_vs_v2_3,2,14,12,85.7,4,28.6,0,0.0,12,85.7,12,3
+v1_vs_v2_4,3,16,16,100.0,0,0.0,9,56.3,16,100.0,13,6
+v1_vs_v2_5,3,15,12,80.0,1,6.7,0,0.0,12,80.0,12,4
+v1_vs_v2_6,3,12,8,66.7,0,0.0,0,0.0,8,66.7,6,5
+v1_vs_v2_7,3,14,11,78.6,0,0.0,0,0.0,11,78.6,11,4
+v1_vs_v2_8,5,26,20,76.9,0,0.0,1,3.8,21,80.8,21,6
+v1_vs_v2_9,3,17,16,94.1,1,5.9,0,0.0,15,88.2,16,2
+v1_vs_v2_10,4,20,12,60.0,0,0.0,1,5.0,16,80.0,13,2

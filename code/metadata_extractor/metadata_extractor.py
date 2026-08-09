@@ -600,7 +600,10 @@ if __name__ == '__main__':
     # EXPERIMENT_VERSION should be one of v2_1, ..., v2_10.
     experiment_version = os.getenv('EXPERIMENT_VERSION', 'v2_1')
     current_path = Path('experiments_data/data/artifacts/v1/finsim-v1.yaml')
-    new_path = Path(f'experiments_data/data/artifacts/{experiment_version}/finsim-{experiment_version.replace('_', '-')}.yaml')
+    new_path = Path(
+        f"experiments_data/data/artifacts/{experiment_version}/"
+        f"finsim-{experiment_version.replace('_', '-')}.yaml"
+    )
     template_path = Path('code/metadata_extractor/templates/metadata_extractor_template.md')
     output_dir = Path('experiments_data/data/derived')
 
@@ -631,4 +634,3 @@ if __name__ == '__main__':
     
     print(f"[OK] Metadata saved to: {metadata_path}")
     print(f"[OK] Prompt saved to: {prompt_path}")
-
